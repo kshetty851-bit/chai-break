@@ -11,7 +11,7 @@ html,body{margin:0;background:#fffaf1}
   --font-anthropic-serif:Georgia,'Times New Roman',serif;
   font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 /* Family edition: nothing that needs the owner's Play Console login */
-#dash-root #cb-serious, #dash-root a[href*="play.google.com/console"], #dash-root .cb-revs .rp:not(.done), #dash-root .cb-revs .draft{display:none!important}
+#dash-root #agents, #dash-root #cb-serious, #dash-root a[href*="play.google.com/console"], #dash-root .cb-revs .rp:not(.done), #dash-root .cb-revs .draft{display:none!important}
 #revenue.fam-locked > :not(h2):not(.fam-rlock){filter:blur(7px);opacity:.5;pointer-events:none;user-select:none}
 .fam-rlock{display:grid;gap:8px;max-width:420px;margin:6px 0 14px;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid #efdcc4;box-shadow:0 14px 30px -20px rgba(110,61,23,.6)}
 .fam-rlock span{color:#6e5643;font-size:14px} .fam-rlock .row{display:flex;gap:8px}
@@ -308,6 +308,17 @@ window.dash = (() => {
 .cb-dlhero .per .cb-icon{width:28px; height:28px}
 @media (max-width:640px){ .cb-dlhero{grid-template-columns:1fr; padding:18px} }
 .cb-dl{font:800 16px/1.2 'CB Sign','Baloo 2',system-ui,sans-serif; color:var(--color-ok)}
+/* Agent desk */
+.cb-agentlist{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px}
+.cb-agentlist li{--st:var(--neel); display:grid; gap:6px; padding:14px 16px; border-radius:16px; background:color-mix(in srgb,var(--st) 6%,var(--color-panel)); border:1px solid color-mix(in srgb,var(--st) 30%,var(--color-border-line))}
+.cb-agentlist li.good{--st:var(--color-ok)} .cb-agentlist li.attention{--st:var(--color-warn)}
+.cb-agentlist .who{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.cb-agentlist .who b{font:800 16px/1.2 'CB Sign','Baloo 2',system-ui,sans-serif}
+.cb-agentlist .who span{font-size:12px; color:var(--color-fg-muted); white-space:nowrap}
+.cb-agentlist .t{font-weight:var(--cds-font-weight-medium)}
+.cb-agentlist ul{margin:0; padding-left:16px; font-size:13px; color:var(--color-fg-muted); display:grid; gap:2px}
+.cb-agentlist .todo{font-size:13px; padding:6px 10px; border-radius:10px; background:#fff3c4; border:1px dashed var(--haldi)}
+.cb-agentlist .empty{grid-column:1/-1; color:var(--color-fg-muted)}
 /* Gully launch map */
 .cb-lmap-sum{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; padding:0; list-style:none}
 .cb-lmap-sum li{padding:6px 12px; border-radius:999px; font-weight:var(--cds-font-weight-medium); font-size:14px; background:var(--chai-tint); border:1px solid var(--chai-line)}
@@ -496,7 +507,7 @@ window.dash = (() => {
     .cb .cb-dlhero{animation:cb-in linear both, cb-drift 9s ease-in-out infinite; animation-timeline:view(), auto; animation-range:entry 0% cover 22%, normal}
     .cb .cb-sect > h2::after{animation:cb-line linear both; animation-timeline:view(); animation-range:entry 30% cover 35%}
     .cb .cb-grid .cb-card, .cb .cb-tiles .cb-tile, .cb .cb-shame li, .cb .cb-clock li, .cb .cb-lmap li, .cb .cb-revs li,
-    .cb .cb-attn > li, .cb .cb-legend li, .cb .cb-dlhero .per li, .cb .cb-table tbody tr, .cb .cb-patch li, .cb .cb-lmap-todo li{
+    .cb .cb-attn > li, .cb .cb-legend li, .cb .cb-agentlist > li, .cb .cb-dlhero .per li, .cb .cb-table tbody tr, .cb .cb-patch li, .cb .cb-lmap-todo li{
       animation:cb-pop linear both; animation-timeline:view(); animation-range:entry 0% entry 90%}
   }
   .cb .rv-pop{animation:cb-pop .55s var(--ease) both}
@@ -530,6 +541,12 @@ window.dash = (() => {
   <section class="cb-dlhero" id="downloads" aria-label="Downloads">
     <div class="big"><span class="k"><span class="fun">Downloads 📲 (real ones)</span><span class="plain">Downloads</span></span><b data-draw="dlnum" data-source="games play">—</b><span class="s" data-draw="dlsub" data-source="games play">—</span></div>
     <ul class="per" data-draw="dlper" data-source="games play art"></ul>
+  </section>
+
+  <section class="cb-sect cb-agents" id="agents">
+    <h2><span class="fun">The agent desk 🤖 (they don't sleep, unlike you)</span><span class="plain">Agent reports</span></h2>
+    <p class="cb-sub">Latest report from each studio agent. They read, count and draft. Anything that goes public waits for your OK.</p>
+    <ul class="cb-agentlist" data-draw="agents" data-source="reports"></ul>
   </section>
 
   <section class="cb-tiles" id="totals" aria-label="Studio totals">
@@ -920,6 +937,22 @@ cb.reviewView = (r, pr, revs) => {
     h('p', {class: 'cb-lmap-asof'}, 'Google only shares written reviews for about a week, so the morning sync keeps a copy of every one.'));
 };
 
+
+
+// Agent desk: newest report per agent from reports.json (written by tools/report.py).
+cb.AGENTS = {'Scout': '🔭', 'Morning Analyst': '☕', 'Money Desk': '💸', 'Growth Scout': '📈'};
+dash.draw('agents', (el) => {
+  const r = dash.data('reports'), {h} = cb;
+  if (r.status !== 'ok' || !r.data?.length) { el.replaceChildren(h('li', {class: 'empty'}, cb.serious ? 'No agent reports yet.' : 'The agents are still clocking in. First reports land soon.')); return; }
+  const seen = new Set(), latest = r.data.filter((x) => !seen.has(x.agent) && seen.add(x.agent));
+  const ago = (iso) => { const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+    return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : d3.timeFormat('%-d %b, %H:%M')(new Date(iso)); };
+  el.replaceChildren(...latest.map((x) => h('li', {class: x.level || 'info'},
+    h('div', {class: 'who'}, h('b', null, (cb.AGENTS[x.agent] || '🤖') + ' ' + x.agent), h('span', null, ago(x.at))),
+    h('span', {class: 't'}, x.title),
+    x.lines?.length ? h('ul', null, ...x.lines.map((l) => h('li', null, l))) : null,
+    ...(x.todos || []).map((t) => h('span', {class: 'todo'}, '👑 ' + t)))));
+});
 
 // Downloads headline: Play's daily install reports per game (play.json installs_*), which lag a few days.
 cb.dl = () => {
