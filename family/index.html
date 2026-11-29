@@ -11,7 +11,7 @@ html,body{margin:0;background:#fffaf1}
   --font-anthropic-serif:Georgia,'Times New Roman',serif;
   font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 /* Family edition: nothing that needs the owner's Play Console login */
-#dash-root #agents, #dash-root #cb-serious, #dash-root a[href*="play.google.com/console"], #dash-root .cb-revs .rp:not(.done), #dash-root .cb-revs .draft{display:none!important}
+#dash-root #revenue, #dash-root .cb-earn, #dash-root #agents, #dash-root #cb-serious, #dash-root a[href*="play.google.com/console"], #dash-root .cb-revs .rp:not(.done), #dash-root .cb-revs .draft{display:none!important}
 #revenue.fam-locked > :not(h2):not(.fam-rlock){filter:blur(7px);opacity:.5;pointer-events:none;user-select:none}
 .fam-rlock{display:grid;gap:8px;max-width:420px;margin:6px 0 14px;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid #efdcc4;box-shadow:0 14px 30px -20px rgba(110,61,23,.6)}
 .fam-rlock span{color:#6e5643;font-size:14px} .fam-rlock .row{display:flex;gap:8px}
@@ -59,7 +59,7 @@ window.dash = (() => {
   };
   const boot = async () => {
     dash.start(await (await fetch('public.json', {cache: 'no-store'})).json());
-    const sec = document.getElementById('revenue'); if (!sec) return;
+    const sec = null; if (!sec) return;  // no revenue on the family page
     sec.classList.add('fam-locked');
     const box = document.createElement('form'); box.className = 'fam-rlock'; box.autocomplete = 'off';
     box.innerHTML = '<b>🔒 The bag is in witness protection</b><span>No PIN, no tea. This money is more private than the dev’s sleep schedule (deceased).</span>' +
@@ -310,13 +310,13 @@ window.dash = (() => {
 .cb-dl{font:800 16px/1.2 'CB Sign','Baloo 2',system-ui,sans-serif; color:var(--color-ok)}
 /* Agent desk */
 .cb-agentlist{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px}
-.cb-agentlist li{--st:var(--neel); display:grid; gap:6px; padding:14px 16px; border-radius:16px; background:color-mix(in srgb,var(--st) 6%,var(--color-panel)); border:1px solid color-mix(in srgb,var(--st) 30%,var(--color-border-line))}
-.cb-agentlist li.good{--st:var(--color-ok)} .cb-agentlist li.attention{--st:var(--color-warn)}
+.cb-agentlist > li{--st:var(--neel); display:grid; gap:6px; align-content:start; padding:14px 16px; border-radius:16px; background:color-mix(in srgb,var(--st) 6%,var(--color-panel)); border:1px solid color-mix(in srgb,var(--st) 30%,var(--color-border-line))}
+.cb-agentlist > li.good{--st:var(--color-ok)} .cb-agentlist > li.attention{--st:var(--color-warn)}
 .cb-agentlist .who{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
 .cb-agentlist .who b{font:800 16px/1.2 'CB Sign','Baloo 2',system-ui,sans-serif}
 .cb-agentlist .who span{font-size:12px; color:var(--color-fg-muted); white-space:nowrap}
 .cb-agentlist .t{font-weight:var(--cds-font-weight-medium)}
-.cb-agentlist ul{margin:0; padding-left:16px; font-size:13px; color:var(--color-fg-muted); display:grid; gap:2px}
+.cb-agentlist ul{list-style:disc; margin:0; padding-left:16px; font-size:13px; color:var(--color-fg-muted); display:grid; gap:2px}
 .cb-agentlist .todo{font-size:13px; padding:6px 10px; border-radius:10px; background:#fff3c4; border:1px dashed var(--haldi)}
 .cb-agentlist .empty{grid-column:1/-1; color:var(--color-fg-muted)}
 .cb-grow{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px}
@@ -330,6 +330,48 @@ window.dash = (() => {
 .cb-bars b{font-variant-numeric:tabular-nums}
 .cb-kv{list-style:none; margin:0; padding:0; display:grid; gap:6px; font-size:13px}
 .cb-kv li{display:flex; justify-content:space-between; gap:10px} .cb-kv span{color:var(--color-fg-muted)} .cb-kv b{font-variant-numeric:tabular-nums; text-align:right}
+/* Goal tracker + roadmap */
+.cb-goals h4{margin:16px 0 8px; font:800 15px/1.2 'CB Sign','Baloo 2',system-ui,sans-serif; color:var(--chai-deep)}
+.cb-goaltop{display:grid; grid-template-columns:auto minmax(0,1fr); gap:20px; align-items:center; padding:16px 18px; border-radius:18px;
+  background:linear-gradient(120deg,#2a1a0e,#4a2a14 60%,#6e3d17); color:#fff4e0}
+.cb-goaltop .ringwrap{position:relative; width:132px; height:132px}
+.cb-goalring{width:132px; height:132px}
+.cb-goalring circle{fill:none; stroke-width:12} .cb-goalring .bg{stroke:rgba(255,255,255,.14)}
+.cb-goalring .fg{stroke:#ffd23f; stroke-linecap:round; transform:rotate(-90deg); transform-origin:50% 50%; transition:stroke-dashoffset 1.4s var(--ease)}
+.cb-goaltop .mid{position:absolute; inset:0; display:grid; place-content:center; text-align:center}
+.cb-goaltop .mid .num{font:800 22px/1 'CB Sign','Baloo 2',system-ui,sans-serif; font-variant-numeric:tabular-nums} .cb-goaltop .mid span{font-size:11px; color:#f3d9b8}
+.cb-goaltop .txt{display:grid; gap:4px; min-width:0} .cb-goaltop .eyebrow{font:800 12px/1 'CB Sign','Baloo 2',system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#ffd23f}
+.cb-goaltop .big{font:800 clamp(18px,2.6vw,24px)/1.2 'CB Sign','Baloo 2',system-ui,sans-serif} .cb-goaltop .txt span{font-size:13px; color:#f3d9b8} .cb-goaltop .note{font-size:12px!important; opacity:.8}
+.cb-ladder{list-style:none; margin:14px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; counter-reset:x}
+.cb-ladder li{display:grid; gap:2px; padding:12px 14px; border-radius:14px; background:var(--color-panel); border:1px solid var(--color-border-line); font-size:12px; color:var(--color-fg-muted)}
+.cb-ladder li b{font-size:14px; color:var(--color-fg)} .cb-ladder .dot{width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-weight:700; background:var(--chai-tint); color:var(--chai-deep); margin-bottom:4px}
+.cb-ladder li.hit .dot{background:var(--color-ok); color:#fff} .cb-ladder li.now{border-color:var(--kesar); box-shadow:0 0 0 3px color-mix(in srgb,var(--kesar) 25%,transparent)} .cb-ladder li.now .dot{background:var(--kesar); color:#fff}
+.cb-gmetrics{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px}
+.cb-gmetrics li{display:grid; gap:3px; padding:12px 14px; border-radius:14px; background:var(--color-panel); border:1px solid var(--color-border-line); min-width:0}
+.cb-gmetrics .k{font-size:12px; color:var(--color-fg-muted)} .cb-gmetrics .v{font:800 24px/1.1 'CB Sign','Baloo 2',system-ui,sans-serif; font-variant-numeric:tabular-nums}
+.cb-gmetrics .t{font-size:12px; color:var(--chai-deep); font-weight:var(--cds-font-weight-medium)} .cb-gmetrics .n{font-size:11px; color:var(--color-fg-muted)}
+.cb-spark{width:120px; height:32px} .cb-spark .ln{fill:none; stroke:var(--kesar); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.cb-spark .area{fill:color-mix(in srgb,var(--kesar) 18%,transparent)} .cb-spark circle{fill:var(--gulab)}
+.cb-road{list-style:none; margin:0; padding:0 0 0 18px; display:grid; gap:12px; position:relative}
+.cb-road::before{content:""; position:absolute; left:5px; top:6px; bottom:6px; width:3px; border-radius:3px; background:linear-gradient(var(--kesar),var(--gulab),var(--neel))}
+.cb-road > li{position:relative; display:grid; gap:6px}
+.cb-road > li::before{content:""; position:absolute; left:-18px; top:4px; width:13px; height:13px; border-radius:50%; background:var(--color-panel); border:3px solid var(--kesar)}
+.cb-road .when{font:800 14px/1.2 'CB Sign','Baloo 2',system-ui,sans-serif; color:var(--chai-deep)}
+.cb-road ul{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:6px}
+.cb-road ul li{display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border-radius:10px; background:var(--color-panel); border:1px solid var(--color-border-line); font-size:13px}
+.cb-road .ic{flex:none; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:700; background:var(--chai-tint); color:var(--chai-deep)}
+.cb-road li.done .ic{background:var(--color-ok); color:#fff} .cb-road li.done{color:var(--color-fg-muted)}
+.cb-road li.doing .ic{background:var(--neel); color:#fff} .cb-road li.blocked .ic{background:var(--color-warn); color:#fff}
+@media (max-width:560px){ .cb-goaltop{grid-template-columns:1fr; justify-items:center; text-align:center} }
+@media (prefers-reduced-motion:no-preference){
+  @keyframes cb-climb{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+  @keyframes cb-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes cb-beat{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--neel) 50%,transparent)}50%{box-shadow:0 0 0 5px transparent}}
+  .cb-ladder li, .cb-gmetrics li, .cb-road > li{animation:cb-climb .5s var(--ease) both; animation-delay:calc(var(--i,0) * 90ms)}
+  .cb-ladder li.now .dot{animation:cb-beat 1.6s ease-in-out infinite}
+  .cb-spark .ln{stroke-dasharray:1; animation:cb-draw 1.2s var(--ease) both .3s}
+  .cb-road li.doing .ic{animation:cb-beat 1.6s ease-in-out infinite}
+}
 /* Gully launch map */
 .cb-lmap-sum{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; padding:0; list-style:none}
 .cb-lmap-sum li{padding:6px 12px; border-radius:999px; font-weight:var(--cds-font-weight-medium); font-size:14px; background:var(--chai-tint); border:1px solid var(--chai-line)}
@@ -617,7 +659,7 @@ window.dash = (() => {
       <button class="cb-chip" type="button" data-filter="web" aria-pressed="false">Web only <span class="n" data-draw="chipn" data-k="web"></span></button>
       <button class="cb-chip" type="button" data-filter="action" aria-pressed="false">Needs action <span class="n" data-draw="chipn" data-k="action"></span></button>
     </div>
-    <div class="cb-grid" data-draw="grid" data-source="games play art money launches reviews ratings"></div>
+    <div class="cb-grid" data-draw="grid" data-source="games play art money launches reviews ratings goals"></div>
   </section>
 
   <section class="cb-sect" id="ledger">
@@ -918,7 +960,8 @@ cb.launchView = (rows) => {
       ...you.map((r) => h('li', null, h('b', null, r.platform + ': '), r.detail))) : null,
     asof ? h('p', {class: 'cb-lmap-asof'}, `Kept by hand in launches.json · last updated ${d3.timeFormat('%-d %b %Y')(new Date(asof + 'T00:00:00'))}`) : null);
 };
-cb.growView = (r) => {
+cb.growView = (r0) => {
+  const r = {...r0, console_sources: cb.j(r0.console_sources, null), console_countries: cb.j(r0.console_countries, null), meta_ad: cb.j(r0.meta_ad, null)};
   if (!r.console_sources && !r.console_countries && !r.meta_ad) return null;
   const {h} = cb, fmt = (x) => d3.timeFormat('%-d %b')(new Date(x + 'T00:00:00'));
   const bars = (obj, unit) => h('ul', {class: 'cb-bars'}, ...Object.entries(obj).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
@@ -940,6 +983,68 @@ cb.growView = (r) => {
           a ? h('li', null, h('span', null, 'Meta ad shown / reached'), h('b', null, `${a.impressions.toLocaleString('en-IN')} / ${a.reach.toLocaleString('en-IN')}`)) : null,
           a && a.meta_installs ? h('li', null, h('span', null, 'Meta installs (Play UTM)'), h('b', null, `${a.meta_installs} · ₹${Math.round(a.spent / a.meta_installs)} each`)) : null),
         h('p', {class: 'cb-lmap-asof'}, a ? `Meta can't count installs (kid-safe game); Play's campaign split fills in later · ad ends ${fmt(a.ends)}` : '')) : null));
+};
+cb.j = (v, d) => { if (typeof v === 'string' && /^[\[{]/.test(v.trim())) { try { return JSON.parse(v); } catch (e) { return d; } } return v ?? d; };
+cb.list = (v) => { const x = cb.j(v, []); return Array.isArray(x) ? x : typeof x === 'string' && x ? x.split(/\n| \| /).filter(Boolean) : []; };
+cb.goalsOf = (slug) => { const g = dash.data('goals'); if (g.status !== 'ok') return null; const x = (g.data || []).find((y) => y.game === slug); if (!x) return null;
+  return {...x, goal: cb.j(x.goal, {}), milestones: cb.j(x.milestones, []), metrics: cb.j(x.metrics, []).map((m) => ({...m, history: cb.j(m.history, [])})), roadmap: cb.j(x.roadmap, []).map((p) => ({...p, items: cb.j(p.items, [])}))}; };
+cb.inr = (v) => v >= 1e7 ? '₹' + (v / 1e7).toFixed(v % 1e7 ? 2 : 0) + ' Cr' : v >= 1e5 ? '₹' + (v / 1e5).toFixed(v % 1e5 ? 1 : 0) + ' lakh' : '₹' + Math.round(v).toLocaleString('en-IN');
+cb.countUp = (el, to, fmt) => {
+  if (!cb.motion()) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 1200;
+  const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); };
+  el.textContent = fmt(0); requestAnimationFrame(step);
+};
+cb.spark = (hist) => {
+  if (!hist || hist.length < 2) return null;
+  const w = 120, hgt = 32, vs = hist.map((x) => x.value), lo = Math.min(...vs), hi = Math.max(...vs), rng = hi - lo || 1;
+  const pts = vs.map((v, i) => [i / (vs.length - 1) * (w - 6) + 3, hgt - 4 - (v - lo) / rng * (hgt - 8)]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${w} ${hgt}`); svg.setAttribute('class', 'cb-spark'); svg.setAttribute('aria-hidden', 'true');
+  const last = pts[pts.length - 1];
+  svg.innerHTML = `<path class="area" d="${d} L ${last[0]} ${hgt} L 3 ${hgt} Z"/><path class="ln" d="${d}" pathLength="1"/><circle cx="${last[0]}" cy="${last[1]}" r="3"/>`;
+  return svg;
+};
+cb.goalView = (r) => {
+  const g = cb.goalsOf(r.slug); if (!g) return null;
+  const {h} = cb, rev = g.metrics.find((m) => m.key === 'revenue_month'), now = rev?.history?.length ? rev.history[rev.history.length - 1].value : 0;
+  const next = g.milestones.find((m) => now < m.target) || g.milestones[g.milestones.length - 1];
+  const frac = Math.min(1, now / next.target), R = 54, C = 2 * Math.PI * R;
+  const ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  ring.setAttribute('viewBox', '0 0 132 132'); ring.setAttribute('class', 'cb-goalring'); ring.setAttribute('role', 'img');
+  ring.setAttribute('aria-label', `${cb.inr(now)} of ${next.label} this month`);
+  ring.innerHTML = `<circle class="bg" cx="66" cy="66" r="${R}"/><circle class="fg" cx="66" cy="66" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/>`;
+  const fg = ring.querySelector('.fg'), set = () => fg.setAttribute('stroke-dashoffset', String(C * (1 - Math.max(frac, 0.004))));
+  if (cb.motion()) setTimeout(set, 60); else set();
+  const num = h('b', {class: 'num'}, '₹0'); setTimeout(() => cb.countUp(num, now, (v) => cb.inr(v)), 60);
+  const pctGoal = now / g.goal.target * 100;
+  const ladder = h('ol', {class: 'cb-ladder'}, ...g.milestones.map((m, i) => h('li', {class: now >= m.target ? 'hit' : m === next ? 'now' : '', style: `--i:${i}`},
+    h('span', {class: 'dot'}, now >= m.target ? '✓' : String(i + 1)), h('b', null, m.label), h('span', null, m.by))));
+  const metrics = h('ul', {class: 'cb-gmetrics'}, ...g.metrics.map((m, i) => {
+    const last = m.history?.length ? m.history[m.history.length - 1].value : null;
+    const val = last == null ? '—' : m.unit === '₹' ? cb.inr(last) : m.unit === '%' ? last + '%' : last.toLocaleString('en-IN');
+    return h('li', {style: `--i:${i}`}, h('span', {class: 'k'}, m.label), h('b', {class: 'v'}, val), cb.spark(m.history),
+      h('span', {class: 't'}, 'Target: ' + (m.target || '—')), m.note ? h('span', {class: 'n'}, m.note) : null);
+  }));
+  const ST = {done: ['✓', 'Done'], doing: ['●', 'In progress'], blocked: ['!', 'Blocked'], todo: ['○', 'Planned']};
+  const road = h('ol', {class: 'cb-road'}, ...g.roadmap.map((p, i) => h('li', {style: `--i:${i}`},
+    h('span', {class: 'when'}, p.when),
+    h('ul', null, ...p.items.map((it) => h('li', {class: it.status}, h('span', {class: 'ic', title: (ST[it.status] || ST.todo)[1]}, (ST[it.status] || ST.todo)[0]), it.text))))));
+  const done = g.roadmap.flatMap((p) => p.items).filter((x) => x.status === 'done').length, all = g.roadmap.flatMap((p) => p.items).length;
+  return h('div', {class: 'cb-xtra cb-goals'},
+    h('h3', null, cb.serious ? 'Goal and roadmap' : 'The ₹1 crore/month mission 🎯'),
+    h('div', {class: 'cb-goaltop'},
+      h('div', {class: 'ringwrap'}, ring, h('div', {class: 'mid'}, num, h('span', null, 'this month'))),
+      h('div', {class: 'txt'},
+        h('span', {class: 'eyebrow'}, 'Next milestone'),
+        h('b', {class: 'big'}, `${next.label} · ${next.by}`),
+        h('span', null, `${(frac * 100).toFixed(frac < 0.01 ? 3 : 1)}% of the way there · goal ${g.goal.label} (${pctGoal < 0.01 ? '<0.01' : pctGoal.toFixed(2)}% so far)`),
+        h('span', {class: 'note'}, g.notes || ''))),
+    ladder,
+    h('h4', null, 'Live metrics'), metrics,
+    h('h4', null, `Roadmap · ${done} of ${all} done`), road,
+    h('p', {class: 'cb-lmap-asof'}, `Kept in goals.json · updated ${g.updated} · numbers not measured yet show "—"`));
 };
 cb.draftBox = (text) => {
   const {h} = cb, t = h('p', {class: 'txt'}, text), btn = h('button', {type: 'button'}, 'Copy reply');
@@ -984,8 +1089,8 @@ dash.draw('agents', (el) => {
   el.replaceChildren(...latest.map((x) => h('li', {class: x.level || 'info'},
     h('div', {class: 'who'}, h('b', null, (cb.AGENTS[x.agent] || '🤖') + ' ' + x.agent), h('span', null, ago(x.at))),
     h('span', {class: 't'}, x.title),
-    x.lines?.length ? h('ul', null, ...x.lines.map((l) => h('li', null, l))) : null,
-    ...(x.todos || []).map((t) => h('span', {class: 'todo'}, '👑 ' + t)))));
+    cb.list(x.lines).length ? h('ul', null, ...cb.list(x.lines).map((l) => h('li', null, String(l)))) : null,
+    ...cb.list(x.todos).map((t) => h('span', {class: 'todo'}, '👑 ' + t)))));
 });
 
 // Downloads headline: Play's daily install reports per game (play.json installs_*), which lag a few days.
@@ -1042,8 +1147,8 @@ dash.draw('vibe', (el) => {
   const live = (st.status === 'ok' ? st.data : []).filter((r) => r.stage === 'production-live').reduce((a, r) => a + r.games, 0);
   const net = m.status === 'ok' && m.data?.[0] ? m.data[0].net : 0, cur = m.data?.[0]?.currency;
   el.textContent = cb.serious
-    ? `${inRev} in Google review · ${live} live on Play · ${m.status === 'ok' ? cb.cur(net, cur) : '🔒'} kept · ${x.web_only} web-only · ${x.total} games`
-    : `${inRev} games in Google's review jail, ${live} live, ${m.status === 'ok' ? cb.cur(net, cur) : '🔒'} earned, 1 dev running on fumes. ${net > 0 ? 'Not rich, but the chai is paid for. W.' : "Mid, but we move."}`;
+    ? `${inRev} in Google review · ${live} live on Play · ${x.web_only} web-only · ${x.total} games`
+    : `${inRev} games in Google's review jail, ${live} live, 1 dev running on fumes. ${net > 0 ? 'Not rich, but the chai is paid for. W.' : "Mid, but we move."}`;
 });
 
 dash.draw('roast', (el) => {
@@ -1061,7 +1166,7 @@ dash.draw('roast', (el) => {
     stale ? `${stale.name} hasn't been touched in ${cb.days(stale.last_local_change)} days. Check if it's still breathing.` : null,
     `${act} games have red flags. You're collecting them like Pokémon.`,
     `Google has ${inRev} of your games on read. Situationship behaviour.`,
-    m.status !== 'ok' ? `${total} games. The money talk is PIN-locked 🔒` : net > 0 ? `You earned ${cb.cur(net, m.data[0].currency)}. Don't spend it all on chai. (You will.)` : `${total} games, ₹0 earned. Character development.`,
+    true ? `${total} games and counting. The grind never sleeps.` : net > 0 ? `You earned ${cb.cur(net, m.data[0].currency)}. Don't spend it all on chai. (You will.)` : `${total} games, ₹0 earned. Character development.`,
     `Your commit messages at 4am are a cry for help and we all see it.`,
   ].filter(Boolean);
   const day = Math.floor(Date.now() / 864e5);
@@ -1171,6 +1276,7 @@ dash.draw('grid', (el) => {
             ['Android project', r.has_android ? 'Yes' : 'No'], ['Last local change', fmt(r.last_local_change)],
             ['Claude session', r.session_name], ['Scanned', fmt(r.scanned_at)]])),
       h('div', null, h('h3', null, 'Google Play'), dl(playPairs)),
+      cb.goalView(r),
       cb.growView(r),
       cb.launchesOf(r.slug).length ? cb.launchView(cb.launchesOf(r.slug)) : null,
       pr?.store_public || cb.reviewsOf(r.package).length ? cb.reviewView(r, pr, cb.reviewsOf(r.package)) : null,
