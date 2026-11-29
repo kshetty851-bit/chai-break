@@ -319,6 +319,17 @@ window.dash = (() => {
 .cb-agentlist ul{margin:0; padding-left:16px; font-size:13px; color:var(--color-fg-muted); display:grid; gap:2px}
 .cb-agentlist .todo{font-size:13px; padding:6px 10px; border-radius:10px; background:#fff3c4; border:1px dashed var(--haldi)}
 .cb-agentlist .empty{grid-column:1/-1; color:var(--color-fg-muted)}
+.cb-grow{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px}
+.cb-grow > div{padding:14px 16px; border-radius:14px; background:var(--color-panel); border:1px solid var(--color-border-line); min-width:0}
+.cb-grow h4{margin:0 0 8px; font:800 14px/1.2 'CB Sign','Baloo 2',system-ui,sans-serif; color:var(--chai-deep)}
+.cb-bars{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+.cb-bars li{display:grid; grid-template-columns:minmax(0,1.4fr) 1fr auto; gap:8px; align-items:center; font-size:13px}
+.cb-bars .k{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cb-bars .bar{height:8px; border-radius:8px; background:var(--chai-tint); overflow:hidden}
+.cb-bars .bar i{display:block; height:100%; border-radius:8px; background:linear-gradient(90deg,var(--kesar),var(--gulab))}
+.cb-bars b{font-variant-numeric:tabular-nums}
+.cb-kv{list-style:none; margin:0; padding:0; display:grid; gap:6px; font-size:13px}
+.cb-kv li{display:flex; justify-content:space-between; gap:10px} .cb-kv span{color:var(--color-fg-muted)} .cb-kv b{font-variant-numeric:tabular-nums; text-align:right}
 /* Gully launch map */
 .cb-lmap-sum{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; padding:0; list-style:none}
 .cb-lmap-sum li{padding:6px 12px; border-radius:999px; font-weight:var(--cds-font-weight-medium); font-size:14px; background:var(--chai-tint); border:1px solid var(--chai-line)}
@@ -907,6 +918,29 @@ cb.launchView = (rows) => {
       ...you.map((r) => h('li', null, h('b', null, r.platform + ': '), r.detail))) : null,
     asof ? h('p', {class: 'cb-lmap-asof'}, `Kept by hand in launches.json · last updated ${d3.timeFormat('%-d %b %Y')(new Date(asof + 'T00:00:00'))}`) : null);
 };
+cb.growView = (r) => {
+  if (!r.console_sources && !r.console_countries && !r.meta_ad) return null;
+  const {h} = cb, fmt = (x) => d3.timeFormat('%-d %b')(new Date(x + 'T00:00:00'));
+  const bars = (obj, unit) => h('ul', {class: 'cb-bars'}, ...Object.entries(obj).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
+    const max = Math.max(...Object.values(obj));
+    return h('li', null, h('span', {class: 'k'}, k), h('span', {class: 'bar'}, h('i', {style: `width:${Math.max(4, v / max * 100)}%`})), h('b', null, v + unit));
+  }));
+  const a = r.meta_ad, paid = r.console_sources ? Object.entries(r.console_sources).find(([k]) => /paid/i.test(k)) : null;
+  return h('div', {class: 'cb-xtra'}, h('h3', null, cb.serious ? 'Where players come from' : 'Where players come from 📊'),
+    h('div', {class: 'cb-grow'},
+      r.console_sources ? h('div', null, h('h4', null, 'Installs by source'), bars(r.console_sources, ''),
+        h('p', {class: 'cb-lmap-asof'}, `Play Console, last 28 days · checked ${r.console_checked ? fmt(r.console_checked) : '?'}`)) : null,
+      r.console_countries ? h('div', null, h('h4', null, 'Players by country'), bars(r.console_countries, '%'),
+        h('p', {class: 'cb-lmap-asof'}, `Share of installed phones · Play data up to ${r.countries_through ? fmt(r.countries_through) : '?'}`)) : null,
+      (a || r.store_impressions) ? h('div', null, h('h4', null, 'Store and ads'),
+        h('ul', {class: 'cb-kv'},
+          r.store_impressions ? h('li', null, h('span', null, 'Store page views'), h('b', null, r.store_impressions.toLocaleString('en-IN'))) : null,
+          r.store_conversion ? h('li', null, h('span', null, 'Views that installed'), h('b', null, r.store_conversion + '%')) : null,
+          a ? h('li', null, h('span', null, 'Meta ad spent'), h('b', null, `₹${a.spent.toLocaleString('en-IN')} of ₹${a.budget.toLocaleString('en-IN')}`)) : null,
+          a ? h('li', null, h('span', null, 'Meta ad shown / reached'), h('b', null, `${a.impressions.toLocaleString('en-IN')} / ${a.reach.toLocaleString('en-IN')}`)) : null,
+          a && a.meta_installs ? h('li', null, h('span', null, 'Meta installs (Play UTM)'), h('b', null, `${a.meta_installs} · ₹${Math.round(a.spent / a.meta_installs)} each`)) : null),
+        h('p', {class: 'cb-lmap-asof'}, a ? `Meta can't count installs (kid-safe game); Play's campaign split fills in later · ad ends ${fmt(a.ends)}` : '')) : null));
+};
 cb.draftBox = (text) => {
   const {h} = cb, t = h('p', {class: 'txt'}, text), btn = h('button', {type: 'button'}, 'Copy reply');
   btn.onclick = async () => {
@@ -1137,6 +1171,7 @@ dash.draw('grid', (el) => {
             ['Android project', r.has_android ? 'Yes' : 'No'], ['Last local change', fmt(r.last_local_change)],
             ['Claude session', r.session_name], ['Scanned', fmt(r.scanned_at)]])),
       h('div', null, h('h3', null, 'Google Play'), dl(playPairs)),
+      cb.growView(r),
       cb.launchesOf(r.slug).length ? cb.launchView(cb.launchesOf(r.slug)) : null,
       pr?.store_public || cb.reviewsOf(r.package).length ? cb.reviewView(r, pr, cb.reviewsOf(r.package)) : null,
       h('div', {class: 'cb-links'},
