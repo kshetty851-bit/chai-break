@@ -309,6 +309,30 @@ window.dash = (() => {
 @media (max-width:640px){ .cb-dlhero{grid-template-columns:1fr; padding:18px} }
 .cb-dl{font:800 16px/1.2 'CB Sign','Baloo 2',system-ui,sans-serif; color:var(--color-ok)}
 /* Agent desk */
+.cb-office{border-radius:22px; overflow:hidden; border:1px solid var(--color-border-line); background:linear-gradient(#f6ead8 0 118px, #e9d6bb 118px 122px, color-mix(in srgb,#c9a27a 22%,var(--color-panel)) 122px); padding:0 14px 16px}
+.cb-wall{position:relative; height:118px; display:flex; align-items:center; gap:18px; padding:0 8px}
+.cb-wall .sign{font:800 15px/1 'CB Sign','Baloo 2',system-ui,sans-serif; letter-spacing:.12em; color:#fff; background:var(--masala); padding:10px 14px; border-radius:10px; box-shadow:0 3px 0 color-mix(in srgb,var(--masala) 60%,#000)}
+.cb-wall .win{flex:1; max-width:360px; height:74px; border-radius:10px; border:5px solid #8b5e34; background:linear-gradient(transparent 58%,#7a8fa6 58% 62%,transparent 62%),
+  linear-gradient(90deg,transparent 30%,#6c7f96 30% 38%,transparent 38% 52%,#7d90a6 52% 64%,transparent 64% 78%,#6c7f96 78% 86%,transparent 86%) bottom/100% 46% no-repeat,
+  linear-gradient(#ffd39a,#ffb38a 70%,#f2a07c)}
+.cb-wall .clock{margin-left:auto; width:66px; height:66px; border-radius:50%; display:grid; place-items:center; background:#fffaf0; border:5px solid #8b5e34; font:800 14px/1 'Baloo 2',system-ui,sans-serif; color:var(--chai-deep)}
+.cb-desks{padding-top:14px}
+.cb-desks > li{position:relative; padding-top:12px}
+.cb-desk-top{display:flex; align-items:center; gap:12px}
+.cb-face{width:72px; height:72px; flex:none; border-radius:50%; background:color-mix(in srgb,var(--st) 18%,#fff8ec); border:3px solid #fff; box-shadow:0 2px 6px rgba(60,30,10,.18)}
+.cb-desk-top .nm{display:grid; gap:2px; min-width:0}
+.cb-desk-top .nm b{font:800 17px/1.15 'CB Sign','Baloo 2',system-ui,sans-serif}
+.cb-desk-top .nm small{font-size:12px; color:var(--color-fg-muted)}
+.cb-state{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--chai-deep)}
+.cb-state i{width:9px; height:9px; border-radius:50%; background:var(--color-fg-muted)}
+.cb-state.on i{background:var(--elaichi); box-shadow:0 0 0 3px color-mix(in srgb,var(--elaichi) 25%,transparent)}
+.cb-state.brk i{background:var(--haldi)} .cb-state.off i{background:#9a8f86}
+.cb-bubble{position:relative; margin-top:6px; padding:10px 12px; border-radius:14px; background:#fffdf7; border:1px solid color-mix(in srgb,var(--st) 35%,var(--color-border-line)); font-weight:600}
+.cb-bubble::before{content:''; position:absolute; top:-8px; left:28px; width:14px; height:14px; background:inherit; border-left:inherit; border-top:inherit; transform:rotate(45deg)}
+.cb-desks details summary{cursor:pointer; font-size:12px; color:var(--neel); list-style:none; margin-top:2px}
+.cb-desks details summary::-webkit-details-marker{display:none}
+.cb-desks details[open] summary{margin-bottom:6px}
+.cb-deskline{height:10px; margin:4px -16px -14px; border-radius:0 0 16px 16px; background:linear-gradient(#a8743f,#8b5e34)}
 .cb-agentlist{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px}
 .cb-agentlist > li{--st:var(--neel); display:grid; gap:6px; align-content:start; padding:14px 16px; border-radius:16px; background:color-mix(in srgb,var(--st) 6%,var(--color-panel)); border:1px solid color-mix(in srgb,var(--st) 30%,var(--color-border-line))}
 .cb-agentlist > li.good{--st:var(--color-ok)} .cb-agentlist > li.attention{--st:var(--color-warn)}
@@ -321,6 +345,16 @@ window.dash = (() => {
 .cb-agentlist .empty{grid-column:1/-1; color:var(--color-fg-muted)}
 .cb-grow{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px}
 .cb-grow > div{padding:14px 16px; border-radius:14px; background:var(--color-panel); border:1px solid var(--color-border-line); min-width:0}
+.cb-adtl{width:100%; height:auto; display:block}
+.cb-adtl .ax text{fill:var(--color-text-muted, #7a6a5a); font-size:11px}
+.cb-adtl .ax path, .cb-adtl .ax line{stroke:var(--color-border-line, #e5d9c8)}
+.cb-adtl .dl{fill:var(--elaichi, #6f9a52); opacity:.85}
+.cb-adtl .rl{fill:none; stroke:var(--chai, #c9733a); stroke-width:2.5}
+.cb-adtl .rp{fill:var(--chai, #c9733a)}
+.cb-adkey{display:flex; gap:16px; flex-wrap:wrap; margin:0 0 6px; font-size:12px; color:var(--color-text-muted, #7a6a5a)}
+.cb-adkey span::before{content:''; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px}
+.cb-adkey .k1::before{background:var(--elaichi, #6f9a52)}
+.cb-adkey .k2::before{background:var(--chai, #c9733a); height:3px; vertical-align:3px}
 .cb-grow h4{margin:0 0 8px; font:800 14px/1.2 'CB Sign','Baloo 2',system-ui,sans-serif; color:var(--chai-deep)}
 .cb-bars{list-style:none; margin:0; padding:0; display:grid; gap:6px}
 .cb-bars li{display:grid; grid-template-columns:minmax(0,1.4fr) 1fr auto; gap:8px; align-items:center; font-size:13px}
@@ -592,9 +626,12 @@ window.dash = (() => {
   </section>
 
   <section class="cb-sect cb-agents" id="agents">
-    <h2><span class="fun">The agent desk 🤖 (they don't sleep, unlike you)</span><span class="plain">Agent reports</span></h2>
-    <p class="cb-sub">Latest report from each studio agent. They read, count and draft. Anything that goes public waits for your OK.</p>
-    <ul class="cb-agentlist" data-draw="agents" data-source="reports"></ul>
+    <h2><span class="fun">Chai Break HQ 🏢 (the night shift never clocks out)</span><span class="plain">Studio office: agent reports</span></h2>
+    <p class="cb-sub">Your studio team at their desks. They read, count and draft. Tap anyone for their full report. Anything that goes public waits for your OK.</p>
+    <div class="cb-office">
+      <div class="cb-wall" aria-hidden="true"><span class="sign">CHAI BREAK STUDIOS · HQ</span><span class="win"></span><span class="clock" data-draw="officeclock" data-source="reports">--:--</span></div>
+      <ul class="cb-agentlist cb-desks" data-draw="agents" data-source="reports"></ul>
+    </div>
   </section>
 
   <section class="cb-tiles" id="totals" aria-label="Studio totals">
@@ -977,7 +1014,34 @@ cb.growView = (r0) => {
           a ? h('li', null, h('span', null, 'Meta ad spent'), h('b', null, `₹${a.spent.toLocaleString('en-IN')} of ₹${a.budget.toLocaleString('en-IN')}`)) : null,
           a ? h('li', null, h('span', null, 'Meta ad shown / reached'), h('b', null, `${a.impressions.toLocaleString('en-IN')} / ${a.reach.toLocaleString('en-IN')}`)) : null,
           a && a.meta_installs ? h('li', null, h('span', null, 'Meta installs (Play UTM)'), h('b', null, `${a.meta_installs} · ₹${Math.round(a.spent / a.meta_installs)} each`)) : null),
-        h('p', {class: 'cb-lmap-asof'}, a ? `Meta can't count installs (kid-safe game); Play's campaign split fills in later · ad ends ${fmt(a.ends)}` : '')) : null));
+        h('p', {class: 'cb-lmap-asof'}, a ? `Meta can't count installs (kid-safe game); Play's campaign split fills in later · ad ends ${fmt(a.ends)}` : '')) : null),
+    cb.adTimeline(r));
+};
+cb.adTimeline = (r) => {
+  const log = cb.j(cb.j(r.meta_ad, {})?.log, []), g = cb.goalsOf(r.slug);
+  const dl = (g?.metrics.find((m) => m.key === 'installs_month')?.history || []).map((x) => ({t: new Date(x.date + 'T06:00:00Z'), v: x.value}));
+  if (log.length < 2) return null;
+  const pts = log.map((x) => ({t: new Date(x.at), reach: x.reach, spent: x.spent}));
+  const W = 960, H = 220, m = {l: 44, r: 48, t: 14, b: 26};
+  const t0 = d3.min([...pts, ...dl], (d) => d.t), t1 = d3.max([...pts, ...dl], (d) => d.t);
+  const x = d3.scaleTime().domain([d3.timeHour.offset(t0, -6), d3.timeHour.offset(t1, 6)]).range([m.l, W - m.r]);
+  const yR = d3.scaleLinear().domain([0, d3.max(pts, (d) => d.reach) * 1.1]).nice().range([H - m.b, m.t]);
+  const yD = d3.scaleLinear().domain([0, (d3.max(dl, (d) => d.v) || 1) * 1.1]).nice().range([H - m.b, m.t]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', 'cb-adtl').attr('role', 'img')
+    .attr('aria-label', `Meta reach ${pts[pts.length - 1].reach} and Play downloads ${dl.length ? dl[dl.length - 1].v : '?'} over time`);
+  svg.append('g').attr('class', 'ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(d3.timeDay.every(1)).tickFormat(d3.timeFormat('%-d %b')));
+  svg.append('g').attr('class', 'ax').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(yD).ticks(4));
+  svg.append('g').attr('class', 'ax').attr('transform', `translate(${W - m.r},0)`).call(d3.axisRight(yR).ticks(4).tickFormat(d3.format('~s')));
+  svg.append('g').selectAll('rect').data(dl).join('rect').attr('class', 'dl').attr('x', (d) => x(d.t) - 9).attr('width', 18)
+    .attr('y', (d) => yD(d.v)).attr('height', (d) => yD(0) - yD(d.v)).append('title').text((d) => `${d3.timeFormat('%-d %b')(d.t)}: ${d.v} downloads`);
+  svg.append('path').datum(pts).attr('class', 'rl').attr('d', d3.line().x((d) => x(d.t)).y((d) => yR(d.reach)));
+  svg.append('g').selectAll('circle').data(pts).join('circle').attr('class', 'rp').attr('r', 3).attr('cx', (d) => x(d.t)).attr('cy', (d) => yR(d.reach))
+    .append('title').text((d) => `${d3.timeFormat('%-d %b %H:%M')(d.t)}: reach ${d.reach.toLocaleString('en-IN')}, spent ₹${d.spent}`);
+  const {h} = cb, last = pts[pts.length - 1];
+  return h('div', {class: 'cb-grow'}, h('div', {style: 'grid-column:1/-1'}, h('h4', null, 'Ad → installs timeline'),
+    h('p', {class: 'cb-adkey'}, h('span', {class: 'k1'}, 'Play downloads (bars, left)'), h('span', {class: 'k2'}, 'Meta people reached (line, right)')),
+    svg.node(),
+    h('p', {class: 'cb-lmap-asof'}, `${log.length} ad readings · latest: reach ${last.reach.toLocaleString('en-IN')}, ₹${last.spent} spent · downloads = Play Console count on that day`)));
 };
 cb.deviceView = (pr) => {
   const ds = cb.j(pr?.devices, null); if (!Array.isArray(ds) || !ds.length) return null;
@@ -1082,19 +1146,66 @@ cb.reviewView = (r, pr, revs) => {
 
 
 
-// Agent desk: newest report per agent from reports.json (written by tools/report.py).
-cb.AGENTS = {'Scout': '🔭', 'Morning Analyst': '☕', 'Money Desk': '💸', 'Growth Scout': '📈'};
+// Studio office: newest report per agent from reports.json (written by tools/report.py), each agent drawn as a person at a desk.
+cb.AGENTS = {
+  'Scout': {n: 'Rohan', role: 'Scout · store watch, hourly', every: 60, skin: '#c98d5f', hair: '#2b1b12', style: 'short', shirt: '#3d6f99', acc: 'binoculars'},
+  'Morning Analyst': {n: 'Meera', role: 'Morning Analyst · daily brief, 9 AM', every: 1440, skin: '#b87a4b', hair: '#1d120c', style: 'bun', shirt: '#c2577a', acc: 'glasses'},
+  'Money Desk': {n: 'Kabir', role: 'Money Desk · ads and earnings, 9:30 PM', every: 1440, skin: '#d6a274', hair: '#3a2416', style: 'side', shirt: '#5f8a35', acc: 'pen'},
+  'Growth Scout': {n: 'Tara', role: 'Growth Scout · ranks and ideas, Mondays', every: 10080, skin: '#a86b43', hair: '#24160e', style: 'long', shirt: '#e0912f', acc: 'none'},
+  'Player Coach': {n: 'Vikram', role: 'Player Coach · retention, 9:40 AM', every: 1440, skin: '#bf8456', hair: '#4a4a4a', style: 'short', shirt: '#8a3b2a', acc: 'whistle'},
+  'Gully Cricket': {n: 'Pappu', role: 'Gully Cricket dev session', every: 1440, skin: '#c48a5a', hair: '#1a110b', style: 'cap', shirt: '#d9a31c', acc: 'none'},
+};
+cb.face = (a) => {
+  const hair = {
+    short: `<path d="M22 36c0-14 10-22 24-22s24 8 24 22c-5-6-13-9-24-9s-19 3-24 9z" fill="${a.hair}"/>`,
+    side: `<path d="M21 38c0-15 11-24 25-24 13 0 23 7 25 20-9-7-20-6-33-3-7 2-12 4-17 7z" fill="${a.hair}"/>`,
+    bun: `<circle cx="46" cy="12" r="8" fill="${a.hair}"/><path d="M22 38c0-15 10-24 24-24s24 9 24 24c-6-7-14-11-24-11s-18 4-24 11z" fill="${a.hair}"/>`,
+    long: `<path d="M20 64V38c0-15 11-24 26-24s26 9 26 24v26l-8-4V36c-6-5-12-7-18-7s-12 2-18 7v24z" fill="${a.hair}"/>`,
+    cap: `<path d="M21 34c1-13 11-20 25-20s24 7 25 20z" fill="#3d6f99"/><path d="M58 33h18c0 3-3 5-6 5H58z" fill="#2f5a80"/>`,
+  }[a.style] || '';
+  const acc = {
+    glasses: `<g fill="none" stroke="#2a1a10" stroke-width="2"><circle cx="38" cy="42" r="6"/><circle cx="54" cy="42" r="6"/><path d="M44 42h4"/></g>`,
+    binoculars: `<g fill="#2a2a2a"><rect x="58" y="70" width="8" height="12" rx="3"/><rect x="68" y="70" width="8" height="12" rx="3"/></g>`,
+    pen: `<path d="M64 24l10-8 2 2-9 9z" fill="#d9a31c"/>`,
+    whistle: `<path d="M40 64l6 10M52 64l-6 10" stroke="#fff" stroke-width="1.5"/><circle cx="46" cy="76" r="3" fill="#cfcfcf"/>`,
+  }[a.acc] || '';
+  return `<svg class="cb-face" viewBox="0 0 92 92" aria-hidden="true">
+    <path d="M14 92c2-16 15-24 32-24s30 8 32 24z" fill="${a.shirt}"/><path d="M38 66h16v8a8 8 0 0 1-16 0z" fill="${a.skin}"/>
+    <ellipse cx="22" cy="44" rx="4" ry="6" fill="${a.skin}"/><ellipse cx="70" cy="44" rx="4" ry="6" fill="${a.skin}"/>
+    <ellipse cx="46" cy="42" rx="23" ry="26" fill="${a.skin}"/>${a.style === 'long' ? '' : hair}${a.style === 'long' ? hair.replace('M20 64V38', 'M20 64V38') : ''}
+    <path d="M34 35q4-3 8 0M50 35q4-3 8 0" stroke="#2a1a10" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="38" cy="42" r="2.6" fill="#2a1a10"/><circle cx="54" cy="42" r="2.6" fill="#2a1a10"/>
+    <path d="M46 44q-2 6 1 7" stroke="#8a5a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M38 55q8 7 16 0" stroke="#6e2f1e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="33" cy="51" r="3.5" fill="#e98a7a" opacity=".35"/><circle cx="59" cy="51" r="3.5" fill="#e98a7a" opacity=".35"/>${acc}</svg>`;
+};
+cb.agentState = (a, at) => {
+  const m = Math.max(0, (Date.now() - new Date(at)) / 60000);
+  if (m < 20) return ['on', 'At the desk now'];
+  if (m <= (a?.every || 1440) * 1.5) return ['brk', a?.every <= 60 ? 'Chai break, back within the hour' : 'Off shift, back on schedule'];
+  return ['off', 'Missed a shift: check the task'];
+};
+dash.draw('officeclock', (el) => { el.textContent = d3.timeFormat('%H:%M')(new Date()); });
 dash.draw('agents', (el) => {
   const r = dash.data('reports'), {h} = cb;
-  if (r.status !== 'ok' || !r.data?.length) { el.replaceChildren(h('li', {class: 'empty'}, cb.serious ? 'No agent reports yet.' : 'The agents are still clocking in. First reports land soon.')); return; }
+  if (r.status !== 'ok' || !r.data?.length) { el.replaceChildren(h('li', {class: 'empty'}, cb.serious ? 'No agent reports yet.' : 'The team is still clocking in. First reports land soon.')); return; }
   const seen = new Set(), latest = r.data.filter((x) => !seen.has(x.agent) && seen.add(x.agent));
   const ago = (iso) => { const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
     return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : d3.timeFormat('%-d %b, %H:%M')(new Date(iso)); };
-  el.replaceChildren(...latest.map((x) => h('li', {class: x.level || 'info'},
-    h('div', {class: 'who'}, h('b', null, (cb.AGENTS[x.agent] || '🤖') + ' ' + x.agent), h('span', null, ago(x.at))),
-    h('span', {class: 't'}, x.title),
-    cb.list(x.lines).length ? h('ul', null, ...cb.list(x.lines).map((l) => h('li', null, String(l)))) : null,
-    ...cb.list(x.todos).map((t) => h('span', {class: 'todo'}, '👑 ' + t)))));
+  el.replaceChildren(...latest.map((x) => {
+    const a = cb.AGENTS[x.agent] || {n: x.agent, role: 'Studio agent', every: 1440, skin: '#c48a5a', hair: '#2b1b12', style: 'short', shirt: '#3d6f99', acc: 'none'};
+    const [st, stTxt] = cb.agentState(a, x.at), lines = cb.list(x.lines), todos = cb.list(x.todos);
+    const face = h('span', null); face.innerHTML = cb.face(a);
+    return h('li', {class: x.level || 'info'},
+      h('div', {class: 'cb-desk-top'}, face.firstElementChild,
+        h('div', {class: 'nm'}, h('b', null, a.n), h('small', null, a.role),
+          h('span', {class: 'cb-state ' + st}, h('i'), `${stTxt} · ${ago(x.at)}`))),
+      h('div', {class: 'cb-bubble'}, x.title),
+      lines.length || todos.length ? h('details', null, h('summary', null, `Full report (${lines.length} lines${todos.length ? `, ${todos.length} for you` : ''}) ▾`),
+        lines.length ? h('ul', null, ...lines.map((l) => h('li', null, String(l)))) : null,
+        ...todos.map((t) => h('span', {class: 'todo'}, '👑 ' + t))) : null,
+      h('div', {class: 'cb-deskline', 'aria-hidden': 'true'}));
+  }));
 });
 
 // Downloads headline: Play's daily install reports per game (play.json installs_*), which lag a few days.
