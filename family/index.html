@@ -556,12 +556,7 @@ window.dash = (() => {
   .cb-end .cup i{animation:cb-steam 2.4s ease-out infinite} .cb-end .cup i:nth-child(2){animation-delay:.6s} .cb-end .cup i:nth-child(3){animation-delay:1.2s}
   @supports (animation-timeline: view()){
     .cb-progress{animation:cb-prog linear both; animation-timeline:scroll(root)}
-    .cb .cb-sect, .cb .cb-tiles, .cb .cb-vibe, .cb .cb-about, .cb .cb-end, .cb .cb-money, .cb .cb-meter{animation:cb-in linear both; animation-timeline:view(); animation-range:entry 0% cover 22%}
-    .cb .cb-dlhero{animation:cb-in linear both, cb-drift 9s ease-in-out infinite; animation-timeline:view(), auto; animation-range:entry 0% cover 22%, normal}
-    .cb .cb-sect > h2::after{animation:cb-line linear both; animation-timeline:view(); animation-range:entry 30% cover 35%}
-    .cb .cb-grid .cb-card, .cb .cb-tiles .cb-tile, .cb .cb-shame li, .cb .cb-clock li, .cb .cb-lmap li, .cb .cb-revs li,
-    .cb .cb-attn > li, .cb .cb-legend li, .cb .cb-agentlist > li, .cb .cb-dlhero .per li, .cb .cb-table tbody tr, .cb .cb-patch li, .cb .cb-lmap-todo li{
-      animation:cb-pop linear both; animation-timeline:view(); animation-range:entry 0% entry 90%}
+    /* 29 Nov 2026: the owner didn't like sections fading in and out while scrolling, so they now stay fully visible */
   }
   .cb .rv-pop{animation:cb-pop .55s var(--ease) both}
 }
@@ -984,6 +979,15 @@ cb.growView = (r0) => {
           a && a.meta_installs ? h('li', null, h('span', null, 'Meta installs (Play UTM)'), h('b', null, `${a.meta_installs} · ₹${Math.round(a.spent / a.meta_installs)} each`)) : null),
         h('p', {class: 'cb-lmap-asof'}, a ? `Meta can't count installs (kid-safe game); Play's campaign split fills in later · ad ends ${fmt(a.ends)}` : '')) : null));
 };
+cb.deviceView = (pr) => {
+  const ds = cb.j(pr?.devices, null); if (!Array.isArray(ds) || !ds.length) return null;
+  const {h} = cb, max = Math.max(...ds.map((d) => d.installs)), tot = ds.reduce((a, d) => a + d.installs, 0);
+  const fmt = (x) => d3.timeFormat('%-d %b')(new Date(x + 'T00:00:00'));
+  return h('div', {class: 'cb-xtra'}, h('h3', null, cb.serious ? 'Phones players use' : 'Phones players use 📱'),
+    h('ul', {class: 'cb-bars'}, ...ds.map((d) => h('li', null, h('span', {class: 'k'}, d.device),
+      h('span', {class: 'bar'}, h('i', {style: `width:${Math.max(4, d.installs / max * 100)}%`})), h('b', null, String(d.installs))))),
+    h('p', {class: 'cb-lmap-asof'}, `${tot} installs in Play's daily reports, up to ${pr.devices_through ? fmt(pr.devices_through) : '?'} (Play publishes them a few days late)`));
+};
 cb.j = (v, d) => { if (typeof v === 'string' && /^[\[{]/.test(v.trim())) { try { return JSON.parse(v); } catch (e) { return d; } } return v ?? d; };
 cb.list = (v) => { const x = cb.j(v, []); return Array.isArray(x) ? x : typeof x === 'string' && x ? x.split(/\n| \| /).filter(Boolean) : []; };
 cb.goalsOf = (slug) => { const g = dash.data('goals'); if (g.status !== 'ok') return null; const x = (g.data || []).find((y) => y.game === slug); if (!x) return null;
@@ -1278,6 +1282,7 @@ dash.draw('grid', (el) => {
       h('div', null, h('h3', null, 'Google Play'), dl(playPairs)),
       cb.goalView(r),
       cb.growView(r),
+      cb.deviceView(pr),
       cb.launchesOf(r.slug).length ? cb.launchView(cb.launchesOf(r.slug)) : null,
       pr?.store_public || cb.reviewsOf(r.package).length ? cb.reviewView(r, pr, cb.reviewsOf(r.package)) : null,
       h('div', {class: 'cb-links'},
