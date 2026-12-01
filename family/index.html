@@ -295,7 +295,7 @@ window.dash = (() => {
 .cb-xtra{grid-column:1/-1; min-width:0}
 .cb-xline{margin:0 0 10px; font-size:var(--cds-font-size-caption); color:var(--color-fg-muted)}
 .cb-hint{font-size:11px; color:var(--chai-deep); font-weight:var(--cds-font-weight-medium)}
-.cb-vibe{font-size:12.5px; line-height:1.35; color:var(--color-text); text-align:left}
+.cb-gz{font-size:12.5px; line-height:1.35; color:var(--color-text); text-align:left}
 .cb-testers{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px}
 .cb-testers li{padding:14px; border-radius:14px; background:var(--color-panel); border:1px solid var(--color-border-line); display:grid; gap:6px}
 .cb-testers .nm{font-weight:var(--cds-font-weight-semibold)}
@@ -1378,7 +1378,7 @@ dash.draw('grid', (el) => {
       h('div', {class: 'cb-body'},
         h('span', {class: 'cb-name'}, cb.icon(art, r), h('span', {class: 'nm'}, r.name)),
         h('span', {class: 'pk'}, r.package || (r.folder_found ? 'No Android project yet' : 'Folder not found')),
-        r.vibe && !cb.serious ? h('span', {class: 'cb-vibe'}, r.vibe) : null,
+        r.vibe && !cb.serious ? h('span', {class: 'cb-gz'}, r.vibe) : null,
         r.version_name ? h('span', {class: 'ver'}, 'v', h('span', {'data-source': 'games', 'data-field': 'version_name', 'data-where': where}, r.version_name),
           ' · code ', h('span', {'data-source': 'games', 'data-field': 'version_code', 'data-where': where}, r.version_code)) : null,
         money.get(r.slug) ? h('span', {class: 'cb-earn'}, 'Kept ' + cb.cur(money.get(r.slug).net, money.get(r.slug).currency) + ' · profit ' + cb.cur(money.get(r.slug).profit, money.get(r.slug).currency)) : null,
