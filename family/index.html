@@ -802,7 +802,7 @@ window.cb = (() => {
   };
   // Images: screenshots and covers by game slug, Play listing icons by package. No icon row = not on a store listing yet = blank slot.
   const art = () => { const a = dash.data('art'); const m = new Map(); if (a.status === 'ok') for (const r of a.data) if (/^img\/[\w.-]+\.webp$/.test(r.url)) m.set(r.kind + ':' + r.key, r.url); return m; };
-  const icon = (m, r, sm) => { const u = r.package && m.get('icon:' + r.package);
+  const icon = (m, r, sm) => { const u = (r.package && m.get('icon:' + r.package)) || m.get('icon:' + r.slug);
     return u ? h('img', {class: 'cb-icon' + (sm ? ' sm' : ''), src: u, alt: r.name + ' Play Store icon', loading: 'lazy'})
              : h('span', {class: 'cb-icon blank' + (sm ? ' sm' : ''), title: 'No Play Store icon yet', 'aria-hidden': 'true'}); };
   const lab = (key) => { const s = STATUS[key] || STATUS.unknown; return cb.serious ? s[0] : s[2]; };
