@@ -354,6 +354,15 @@ window.dash = (() => {
 .cb-agentlist .todo{font-size:13px; padding:6px 10px; border-radius:10px; background:#fff3c4; border:1px dashed var(--haldi)}
 .cb-agentlist .empty{grid-column:1/-1; color:var(--color-fg-muted)}
 .cb-grow{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px}
+.cb-an{display:grid; gap:18px}
+.cb-an .cb-tiles{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.cb-an .cb-tile .v{font-size:34px}
+.cb-an h3{margin:0 0 8px; font-size:var(--cds-font-size-heading)}
+.cb-an .card{background:var(--color-panel); border:1px solid var(--color-border-line); border-radius:14px; padding:14px}
+.cb-an table{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+.cb-an th,.cb-an td{text-align:left; padding:6px 8px; border-bottom:1px solid var(--color-border-line); font-size:14px}
+.cb-an th{font-weight:var(--cds-font-weight-medium); color:var(--color-fg-muted)}
+.cb-an .est{font-size:12px; color:var(--color-fg-muted)}
 .cb-grow > div{padding:14px 16px; border-radius:14px; background:var(--color-panel); border:1px solid var(--color-border-line); min-width:0}
 .cb-adtl{width:100%; height:auto; display:block}
 .cb-adtl .ax text{fill:var(--color-text-muted, #7a6a5a); font-size:11px}
@@ -633,6 +642,12 @@ window.dash = (() => {
   <section class="cb-dlhero" id="downloads" aria-label="Downloads">
     <div class="big"><span class="k"><span class="fun">Downloads 📲 (real ones)</span><span class="plain">Downloads</span></span><b data-draw="dlnum" data-source="games play">—</b><span class="s" data-draw="dlsub" data-source="games play">—</span></div>
     <ul class="per" data-draw="dlper" data-source="games play art"></ul>
+  </section>
+
+  <section class="cb-sect" id="analytics">
+    <h2><span class="fun">Analytics 📊 (the receipts)</span><span class="plain">Analytics</span></h2>
+    <p class="cb-sub"><span class="fun">Every number from every dashboard, in one place. Estimates are labelled, the rest is measured.</span><span class="plain">Desi Gully Cricket across GameAnalytics, Play Console, CrazyGames, Meta, AdMob and itch.io. Estimates are labelled.</span></p>
+    <div class="cb-an" data-draw="analytics" data-source="analytics"></div>
   </section>
 
   <section class="cb-sect cb-agents" id="agents">
@@ -1304,6 +1319,62 @@ dash.draw('roast', (el) => {
   el.textContent = lines[day % lines.length];
 });
 
+dash.draw('analytics', (el) => {
+  const {h} = cb, d = dash.data('analytics');
+  const sec = el.closest('section');
+  if (d.status !== 'ok' || !d.data || !d.data.length) { el.replaceChildren(); if (sec && d.status === 'error') sec.hidden = true; return; }
+  if (sec) sec.hidden = false;
+  const a = d.data[0], n = (x) => x == null ? '—' : Number(x).toLocaleString('en-IN');
+  const cohorts = cb.j(a.cohorts, []), funnel = cb.j(a.funnel, {}), sources = cb.j(a.play_sources, {});
+  const tile = (k, v, s, tone) => h('div', {class: 'cb-tile', style: `--tone:${tone}`}, h('i', {class: 'dot'}), h('span', {class: 'k'}, k), h('b', {class: 'v'}, v), s ? h('span', {class: 's'}, s) : null);
+  const bars = (obj, unit) => { const vals = Object.values(obj), max = Math.max(1, ...vals);
+    return h('ul', {class: 'cb-bars'}, ...Object.entries(obj).map(([k, v]) => h('li', null, h('span', {class: 'k'}, k), h('span', {class: 'bar'}, h('i', {style: `width:${Math.max(4, v / max * 100)}%`})), h('b', null, v + unit)))); };
+  const kv = (pairs) => h('ul', {class: 'cb-kv'}, ...pairs.filter(Boolean).map(([k, v]) => h('li', null, h('span', null, k), h('b', null, v))));
+  const when = a.checked ? d3.timeFormat('%-d %b, %H:%M')(new Date(a.checked)) : '?';
+  const day = (x) => d3.timeFormat('%-d %b')(new Date(x + 'T00:00:00'));
+  el.replaceChildren(
+    h('div', null, h('h3', null, cb.serious ? 'Players' : 'Players rn 🎮'),
+      h('div', {class: 'cb-tiles'},
+        tile('Active players', n(a.ga_active), a.ga_window, 'var(--elaichi)'),
+        tile('New players', n(a.ga_new), a.ga_window, 'var(--haldi)'),
+        tile('Came back', n(a.ga_returning), a.ga_window, 'var(--neel)'),
+        tile('Avg playtime', a.ga_playtime || '—', 'per player, ' + (a.ga_day || ''), 'var(--gulab)'),
+        tile('Sessions', n(a.ga_day_sessions), (a.ga_day || '') + ' · ' + n(a.ga_day_active) + ' players', 'var(--kesar)'))),
+    h('div', {class: 'cb-grow'},
+      h('div', {class: 'card'}, h('h3', null, cb.serious ? 'Downloads' : 'Downloads 📲 (real ones)'),
+        kv([['Play Console (official)', n(a.play_installs)],
+            a.downloads_est_low ? ['Real count (estimate)', '~' + n(a.downloads_est_low) + '–' + n(a.downloads_est_high)] : null,
+            ['Store page views', n(a.play_impressions)],
+            ['Views that installed', a.play_conversion != null ? a.play_conversion + '%' : '—'],
+            ['Play rating', a.play_rating ? a.play_rating.toFixed(2) + '★ (' + a.play_ratings + ' ratings, ' + a.play_reviews + ' reviews)' : '—']]),
+        a.downloads_est_note ? h('p', {class: 'est'}, a.downloads_est_note) : null),
+      h('div', {class: 'card'}, h('h3', null, cb.serious ? 'Next-day return' : 'Do they come back? 🔁'),
+        h('table', null,
+          h('thead', null, h('tr', null, h('th', null, 'Started'), h('th', null, 'Players'), h('th', null, 'Day 1'), h('th', null, 'Day 2'))),
+          h('tbody', null, ...cohorts.map((c) => h('tr', null, h('td', null, day(c.date)), h('td', null, n(c.installs)),
+            h('td', null, c.d1 != null ? c.d1 + '%' + (c.note ? ' *' : '') : '—'), h('td', null, c.d2 != null ? c.d2 + '%' : '—'))))),
+        h('p', {class: 'est'}, 'Goal: 25%+ on day 1. * still counting.')),
+      Object.keys(funnel).length ? h('div', {class: 'card'}, h('h3', null, cb.serious ? 'First match' : 'First match funnel 🏏'), bars(funnel, '%'),
+        a.funnel_note ? h('p', {class: 'est'}, a.funnel_note) : null) : null,
+      Object.keys(sources).length ? h('div', {class: 'card'}, h('h3', null, cb.serious ? 'Where downloads come from' : 'Where they come from 🧭'), bars(sources, ''),
+        h('p', {class: 'est'}, 'Play Console, last 28 days')) : null,
+      h('div', {class: 'card'}, h('h3', null, cb.serious ? 'Ads and earnings' : 'Ads & money 💸'),
+        kv([['Meta ad spent', a.meta_spent != null ? '₹' + n(a.meta_spent) + ' of ₹' + n(a.meta_budget) : '—'],
+            ['Meta shown / reached', n(a.meta_impressions) + ' / ' + n(a.meta_reach)],
+            ['Cost per install', a.meta_cpi_est || '—'],
+            ['AdMob this month', a.admob_month_usd != null ? 'US$' + a.admob_month_usd.toFixed(2) : '—'],
+            ['AdMob ads shown (7 days)', n(a.admob_7d_impressions) + ' · eCPM US$' + (a.admob_ecpm_usd ?? '—')],
+            ['Real purchases', n(a.sales_real)]]),
+        a.meta_ends ? h('p', {class: 'est'}, 'Meta ad ends ' + day(a.meta_ends)) : null),
+      h('div', {class: 'card'}, h('h3', null, cb.serious ? 'Web portals' : 'Web portals 🌐'),
+        kv([['CrazyGames plays', n(a.cg_plays)],
+            ['CrazyGames playtime · D1', (a.cg_playtime || '—') + ' · ' + (a.cg_d1 ?? '—') + '%'],
+            ['CrazyGames start rate · CTR', (a.cg_conversion ?? '—') + '% · ' + (a.cg_ctr ?? '—') + '%'],
+            ['itch.io views / downloads', n(a.itch_views) + ' / ' + n(a.itch_downloads)],
+            ['GameDistribution', a.gd_status || '—']]))),
+    h('p', {class: 'est'}, 'Checked ' + when));
+});
+
 dash.draw('testers', (ul) => {
   const {h} = cb, g = dash.data('games');
   if (g.status !== 'ok' || !g.data) { ul.replaceChildren(); return; }
@@ -1557,7 +1628,7 @@ for (const b of document.querySelectorAll('#cb-serious')) {
     try { localStorage.setItem('cb-serious', cb.serious ? '1' : '0'); } catch (e) {}
     b.setAttribute('aria-pressed', String(cb.serious));
     document.getElementById('cb')?.classList.toggle('serious', cb.serious);
-    for (const d of ['vibe', 'roast', 'dlsub', 'grid', 'legend', 'pipe', 'shame', 'testers', 'meter', 'finrows']) dash.draw(d);
+    for (const d of ['vibe', 'roast', 'dlsub', 'grid', 'legend', 'pipe', 'shame', 'testers', 'analytics', 'meter', 'finrows']) dash.draw(d);
   });
 }
 
