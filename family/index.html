@@ -741,7 +741,7 @@ window.dash = (() => {
       <button class="cb-chip" type="button" data-filter="web" aria-pressed="false">Web only <span class="n" data-draw="chipn" data-k="web"></span></button>
       <button class="cb-chip" type="button" data-filter="action" aria-pressed="false">Needs action <span class="n" data-draw="chipn" data-k="action"></span></button>
     </div>
-    <div class="cb-grid" data-draw="grid" data-source="games play art money launches reviews ratings goals"></div>
+    <div class="cb-grid" data-draw="grid" data-source="games play art money launches reviews ratings goals analytics"></div>
   </section>
 
   <section class="cb-sect" id="ledger">
@@ -1124,6 +1124,17 @@ cb.spark = (hist) => {
   svg.innerHTML = `<path class="area" d="${d} L ${last[0]} ${hgt} L 3 ${hgt} Z"/><path class="ln" d="${d}" pathLength="1"/><circle cx="${last[0]}" cy="${last[1]}" r="3"/>`;
   return svg;
 };
+cb.reachView = (r, g) => {
+  const ms = cb.j(g.reach_milestones, []); if (!ms.length) return null;
+  const {h} = cb, d = cb.dl(), a = dash.data('analytics'), x = (a.status === 'ok' && a.data?.[0]) || {};
+  const play = d?.rows.find((y) => y.game.slug === r.slug)?.n || 0, web = (x.cg_plays || 0) + (x.itch_downloads || 0), now = play + web;
+  const next = ms.find((m) => now < m.target) || ms[ms.length - 1];
+  return h('div', null,
+    h('h4', null, cb.serious ? 'Reach: downloads and plays' : 'Road to 1 crore players (10M) 🚀'),
+    h('p', {class: 'cb-lmap-asof'}, `${now.toLocaleString('en-IN')} so far (Play ${play.toLocaleString('en-IN')} + web plays ${web.toLocaleString('en-IN')}) · next: ${next.label}, ${next.by} · dates are predictions`),
+    h('ol', {class: 'cb-ladder'}, ...ms.map((m, i) => h('li', {class: now >= m.target ? 'hit' : m === next ? 'now' : '', style: `--i:${i}`},
+      h('span', {class: 'dot'}, now >= m.target ? '✓' : String(i + 1)), h('b', null, m.label), h('span', null, m.by)))));
+};
 cb.goalView = (r) => {
   const g = cb.goalsOf(r.slug); if (!g) return null;
   const {h} = cb, rev = g.metrics.find((m) => m.key === 'revenue_month'), now = rev?.history?.length ? rev.history[rev.history.length - 1].value : 0;
@@ -1160,6 +1171,7 @@ cb.goalView = (r) => {
         h('span', null, `${(frac * 100).toFixed(frac < 0.01 ? 3 : 1)}% of the way there · goal ${g.goal.label} (${pctGoal < 0.01 ? '<0.01' : pctGoal.toFixed(2)}% so far)`),
         h('span', {class: 'note'}, g.notes || ''))),
     ladder,
+    cb.reachView(r, g),
     h('h4', null, 'Live metrics'), metrics,
     h('h4', null, `Roadmap · ${done} of ${all} done`), road,
     h('p', {class: 'cb-lmap-asof'}, `Kept in goals.json · updated ${g.updated} · numbers not measured yet show "—"`));
