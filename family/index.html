@@ -640,8 +640,8 @@ window.dash = (() => {
 
 
   <section class="cb-dlhero" id="downloads" aria-label="Downloads">
-    <div class="big"><span class="k"><span class="fun">Downloads 📲 (real ones)</span><span class="plain">Downloads</span></span><b data-draw="dlnum" data-source="games play">—</b><span class="s" data-draw="dlsub" data-source="games play">—</span></div>
-    <ul class="per" data-draw="dlper" data-source="games play art"></ul>
+    <div class="big"><span class="k"><span class="fun">Downloads 📲 (real ones)</span><span class="plain">Downloads</span></span><b data-draw="dlnum" data-source="games play">—</b><span class="s" data-draw="dlsub" data-source="games play analytics">—</span></div>
+    <ul class="per" data-draw="dlper" data-source="games play art analytics"></ul>
   </section>
 
   <section class="cb-sect" id="analytics">
@@ -1268,13 +1268,15 @@ dash.draw('dlsub', (el) => {
   const d = cb.dl(); if (!d) { el.textContent = '—'; return; }
   const fmt = (x) => d3.timeFormat('%-d %b')(new Date(x + 'T00:00:00'));
   const e = d.rows.find((x) => x.est != null);
-  const src = [e ? `~real count (GameAnalytics + early Play installs); Play Console shows ${(e.est ?? 0).toLocaleString('en-IN')}, it lags ~2 days` : null, d.checked ? `live from Play Console, checked ${fmt(d.checked)}` : null, d.through ? `Play reports up to ${fmt(d.through)}` : null].filter(Boolean).join(' · ');
+  const src = [e ? `Play: exact GameAnalytics new players since 29 Nov; Play Console shows ${(e.est ?? 0).toLocaleString('en-IN')}, it lags ~2 days` : null, d.checked ? `live from Play Console, checked ${fmt(d.checked)}` : null, d.through ? `Play reports up to ${fmt(d.through)}` : null].filter(Boolean).join(' · ');
   el.textContent = `${d.active} active ${d.rows.some((x) => x.est != null) ? 'players (24 h)' : 'devices'} · ${src}` + (cb.serious ? '' : ' (every download is a W, we take those)');
 });
 dash.draw('dlper', (el) => {
   const d = cb.dl(); if (!d) { el.replaceChildren(); return; }
   const {h} = cb, art = cb.art();
-  el.replaceChildren(...d.rows.map((x) => h('li', null, cb.icon(art, x.game, true), h('b', null, x.n.toLocaleString('en-IN')), x.game.name)));
+  const a = dash.data('analytics'), cg = a.status === 'ok' && a.data?.[0] ? a.data[0].cg_plays : null;
+  const web = cg ? [h('li', null, h('b', null, cg.toLocaleString('en-IN')), 'CrazyGames web plays'), h('li', null, h('b', null, (d.total + cg).toLocaleString('en-IN')), 'Total players, Play + web')] : [];
+  el.replaceChildren(...d.rows.map((x) => h('li', null, cb.icon(art, x.game, true), h('b', null, x.n.toLocaleString('en-IN')), x.game.name)), ...web);
 });
 
 
