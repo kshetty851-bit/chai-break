@@ -317,6 +317,24 @@ window.dash = (() => {
 .cb-dlhero .per li b{font:800 20px/1 'CB Sign','Baloo 2',system-ui,sans-serif}
 .cb-dlhero .per .cb-icon{width:28px; height:28px}
 @media (max-width:640px){ .cb-dlhero{grid-template-columns:1fr; padding:18px} }
+#downloads.cb-dlhero{grid-template-columns:1fr; align-content:end; gap:16px; min-height:360px; padding:30px 32px; color:#fff; animation:none;
+  background:linear-gradient(90deg,rgba(30,10,52,.94) 0%,rgba(30,10,52,.8) 36%,rgba(30,10,52,.2) 68%,rgba(30,10,52,0) 100%),url('../img/players-bg.webp') right 40%/cover no-repeat;
+  box-shadow:0 24px 48px -26px rgba(48,16,84,.95)}
+#downloads > *{position:relative; z-index:1; max-width:640px}
+#downloads .k{color:#ffd27a; font-size:14px}
+#downloads .big b{font-size:clamp(64px,9vw,104px); background:linear-gradient(95deg,#fff 30%,#ffd27a 70%,#ff9fc4); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+#downloads .s{color:#efe4ff; opacity:.92}
+#downloads .per li{gap:10px; padding:10px 18px 10px 10px; border-radius:18px; background:rgba(24,8,44,.5); border:1px solid rgba(255,255,255,.24); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+#downloads .per li span{display:grid; gap:3px}
+#downloads .per li b{font-size:24px}
+#downloads .per small{font-size:12px; color:#e6d8ff}
+#downloads .per .cb-icon, #downloads .per .web{width:38px; height:38px; border-radius:10px}
+#downloads .per .web{display:grid; place-items:center; font-style:normal; font-size:20px; background:linear-gradient(135deg,#6c3cff,#ff4fb3)}
+#downloads .goal{display:grid; gap:7px; font-size:13px; color:#efe4ff}
+#downloads .goal b{font:800 16px/1 'CB Sign','Baloo 2',system-ui,sans-serif; color:#fff}
+#downloads .goal .bar{height:12px; border-radius:999px; background:rgba(255,255,255,.18); overflow:hidden}
+#downloads .goal .bar i{display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ffb23e,#ff5f8f,#b06bff); box-shadow:0 0 14px rgba(255,140,180,.7)}
+@media (max-width:640px){ #downloads.cb-dlhero{min-height:0; padding:22px 18px; background:linear-gradient(180deg,rgba(30,10,52,.45),rgba(30,10,52,.93) 50%),url('../img/players-bg.webp') center top/cover no-repeat} }
 .cb-dl{font:800 16px/1.2 'CB Sign','Baloo 2',system-ui,sans-serif; color:var(--color-ok)}
 /* Agent desk */
 .cb-office{border-radius:22px; overflow:hidden; border:1px solid var(--color-border-line); background:linear-gradient(#f6ead8 0 118px, #e9d6bb 118px 122px, color-mix(in srgb,#c9a27a 22%,var(--color-panel)) 122px); padding:0 14px 16px}
@@ -640,8 +658,9 @@ window.dash = (() => {
 
 
   <section class="cb-dlhero" id="downloads" aria-label="Downloads">
-    <div class="big"><span class="k"><span class="fun">Downloads 📲 (real ones)</span><span class="plain">Downloads</span></span><b data-draw="dlnum" data-source="games play">—</b><span class="s" data-draw="dlsub" data-source="games play analytics">—</span></div>
+    <div class="big"><span class="k"><span class="fun">Total players 🎮</span><span class="plain">Total players</span></span><b data-draw="dlnum" data-source="games play analytics">—</b><span class="s" data-draw="dlsub" data-source="games play analytics">—</span></div>
     <ul class="per" data-draw="dlper" data-source="games play art analytics"></ul>
+    <div class="goal" data-draw="dlgoal" data-source="games play analytics"></div>
   </section>
 
   <section class="cb-sect" id="analytics">
@@ -1257,7 +1276,7 @@ cb.dlOf = (r, pr) => { const p = r.console_installs != null ? {n: r.console_inst
   return r.real_installs > (p?.n ?? 0) ? {n: r.real_installs, active: r.real_active ?? p?.active, real: true, play: p?.n} : p; };
 dash.draw('dlnum', (el) => {
   const d = cb.dl(); if (!d) { el.textContent = '—'; return; }
-  const to = d.total, from = cb.counted.dl ?? 0; cb.counted.dl = to;
+  const a = dash.data('analytics'), to = d.total + ((a.status === 'ok' && a.data?.[0]?.cg_plays) || 0), from = cb.counted.dl ?? 0; cb.counted.dl = to;
   if (!cb.motion() || from === to) { el.textContent = to.toLocaleString('en-IN'); return; }
   const t0 = performance.now(), dur = 1100;
   const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
@@ -1268,15 +1287,24 @@ dash.draw('dlsub', (el) => {
   const d = cb.dl(); if (!d) { el.textContent = '—'; return; }
   const fmt = (x) => d3.timeFormat('%-d %b')(new Date(x + 'T00:00:00'));
   const e = d.rows.find((x) => x.est != null);
-  const src = [e ? `Play: exact GameAnalytics new players since 29 Nov; Play Console shows ${(e.est ?? 0).toLocaleString('en-IN')}, it lags ~2 days` : null, d.checked ? `live from Play Console, checked ${fmt(d.checked)}` : null, d.through ? `Play reports up to ${fmt(d.through)}` : null].filter(Boolean).join(' · ');
-  el.textContent = `${d.active} active ${d.rows.some((x) => x.est != null) ? 'players (24 h)' : 'devices'} · ${src}` + (cb.serious ? '' : ' (every download is a W, we take those)');
+  const src = [e ? `Play + CrazyGames web plays · Play: exact GameAnalytics new players since 29 Nov; Play Console shows ${(e.est ?? 0).toLocaleString('en-IN')}, it lags ~2 days` : null, d.checked ? `live from Play Console, checked ${fmt(d.checked)}` : null, d.through ? `Play reports up to ${fmt(d.through)}` : null].filter(Boolean).join(' · ');
+  el.textContent = `${(d.active || 0).toLocaleString('en-IN')} playing in the last 24 h · ` + (e ? `Play count is exact from GameAnalytics (Play Console shows ${(e.est ?? 0).toLocaleString('en-IN')}, it lags ~2 days)` : src);
 });
 dash.draw('dlper', (el) => {
   const d = cb.dl(); if (!d) { el.replaceChildren(); return; }
   const {h} = cb, art = cb.art();
   const a = dash.data('analytics'), cg = a.status === 'ok' && a.data?.[0] ? a.data[0].cg_plays : null;
-  const web = cg ? [h('li', null, h('b', null, cg.toLocaleString('en-IN')), 'CrazyGames web plays'), h('li', null, h('b', null, (d.total + cg).toLocaleString('en-IN')), 'Total players, Play + web')] : [];
-  el.replaceChildren(...d.rows.map((x) => h('li', null, cb.icon(art, x.game, true), h('b', null, x.n.toLocaleString('en-IN')), x.game.name)), ...web);
+  const all = d.total + (cg || 0), pct = (n) => all ? Math.round(n * 100 / all) + '%' : '';
+  const play = d.rows.map((x) => h('li', null, cb.icon(art, x.game, true), h('span', null, h('b', null, x.n.toLocaleString('en-IN')), h('small', null, x.game.name + ' · Google Play · ' + pct(x.n)))));
+  const web = cg ? [h('li', null, h('i', {class: 'web', 'aria-hidden': 'true'}, '🌐'), h('span', null, h('b', null, cg.toLocaleString('en-IN')), h('small', null, 'CrazyGames web plays · ' + pct(cg))))] : [];
+  el.replaceChildren(...play, ...web);
+});
+dash.draw('dlgoal', (el) => {
+  const d = cb.dl(); if (!d) { el.replaceChildren(); return; }
+  const {h} = cb, a = dash.data('analytics'), cg = (a.status === 'ok' && a.data?.[0]?.cg_plays) || 0;
+  const all = d.total + cg, goal = 10000, k = Math.min(100, all * 100 / goal);
+  el.replaceChildren(h('span', null, h('b', null, all.toLocaleString('en-IN') + ' / 10,000'), all >= goal ? ' · 10K done 🎉' : ' · ' + (goal - all).toLocaleString('en-IN') + ' to go 🎯'),
+    h('div', {class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': goal, 'aria-valuenow': all, 'aria-label': 'Progress to 10,000 players'}, h('i', {style: 'width:' + k.toFixed(1) + '%'})));
 });
 
 
