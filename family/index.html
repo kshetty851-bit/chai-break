@@ -1327,7 +1327,7 @@ dash.draw('analytics', (el) => {
   if (d.status !== 'ok' || !d.data || !d.data.length) { el.replaceChildren(); if (sec && d.status === 'error') sec.hidden = true; return; }
   if (sec) sec.hidden = false;
   const a = d.data[0], n = (x) => x == null ? '—' : Number(x).toLocaleString('en-IN');
-  const cohorts = cb.j(a.cohorts, []), funnel = cb.j(a.funnel, {}), sources = cb.j(a.play_sources, {});
+  const cohorts = cb.j(a.cohorts, []), funnel = cb.j(a.funnel, {}), sources = cb.j(a.play_sources, {}), chan = cb.j(a.channels, {}), hasChan = Object.keys(chan).length > 0;
   const tile = (k, v, s, tone) => h('div', {class: 'cb-tile', style: `--tone:${tone}`}, h('i', {class: 'dot'}), h('span', {class: 'k'}, k), h('b', {class: 'v'}, v), s ? h('span', {class: 's'}, s) : null);
   const bars = (obj, unit) => { const vals = Object.values(obj), max = Math.max(1, ...vals);
     return h('ul', {class: 'cb-bars'}, ...Object.entries(obj).map(([k, v]) => h('li', null, h('span', {class: 'k'}, k), h('span', {class: 'bar'}, h('i', {style: `width:${Math.max(4, v / max * 100)}%`})), h('b', null, v + unit)))); };
@@ -1358,8 +1358,8 @@ dash.draw('analytics', (el) => {
         h('p', {class: 'est'}, 'Goal: 25%+ on day 1. * still counting.')),
       Object.keys(funnel).length ? h('div', {class: 'card'}, h('h3', null, cb.serious ? 'First match' : 'First match funnel 🏏'), bars(funnel, '%'),
         a.funnel_note ? h('p', {class: 'est'}, a.funnel_note) : null) : null,
-      Object.keys(sources).length ? h('div', {class: 'card'}, h('h3', null, cb.serious ? 'Where downloads come from' : 'Where they come from 🧭'), bars(sources, ''),
-        h('p', {class: 'est'}, 'Play Console, last 28 days')) : null,
+      hasChan || Object.keys(sources).length ? h('div', {class: 'card'}, h('h3', null, cb.serious ? 'Where downloads come from' : 'Where they come from 🧭'), bars(hasChan ? chan : sources, ''),
+        h('p', {class: 'est'}, hasChan ? (a.channels_note || '') : 'Play Console, last 28 days')) : null,
       h('div', {class: 'card'}, h('h3', null, cb.serious ? 'Ads and earnings' : 'Ads & money 💸'),
         kv([['Meta ad spent', a.meta_spent != null ? '₹' + n(a.meta_spent) + ' of ₹' + n(a.meta_budget) : '—'],
             ['Meta shown / reached', n(a.meta_impressions) + ' / ' + n(a.meta_reach)],
