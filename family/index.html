@@ -1245,15 +1245,16 @@ cb.dl = () => {
   if (g.status !== 'ok') return null;
   const play = new Map((p.status === 'ok' ? p.data : []).map((r) => [r.package, r]));
   // Prefer the near-live Play Console count (read each morning); fall back to Play's lagging install reports.
-  const rows = g.data.map((r) => { const pr = play.get(r.package) || {};
-    const live = r.console_installs != null;
-    return {game: r, n: live ? r.console_installs : pr.installs_total, active: live ? r.console_active : pr.active_devices, live, pr};
+  const rows = g.data.map((r) => { const pr = play.get(r.package) || {}, d = cb.dlOf(r, pr) || {};
+    return {game: r, n: d.n, est: d.real ? d.play : null, active: d.active, live: r.console_installs != null, pr};
   }).filter((x) => x.n != null && x.pr.store_public).sort((a, b) => b.n - a.n);  // only games live on the store; testing installs are testers
   const checked = rows.filter((x) => x.live).map((x) => x.game.console_checked).filter(Boolean).sort().pop();
   const through = rows.filter((x) => !x.live).map((x) => x.pr.installs_through).filter(Boolean).sort().pop();
   return {rows, total: rows.reduce((a, x) => a + x.n, 0), active: rows.reduce((a, x) => a + (x.active || 0), 0), checked, through};
 };
-cb.dlOf = (r, pr) => r.console_installs != null ? {n: r.console_installs, active: r.console_active} : pr?.installs_total != null ? {n: pr.installs_total, active: pr.active_devices} : null;
+// Play Console lags ~2 days; real_installs/real_active (scan.py, from GameAnalytics) win when higher.
+cb.dlOf = (r, pr) => { const p = r.console_installs != null ? {n: r.console_installs, active: r.console_active} : pr?.installs_total != null ? {n: pr.installs_total, active: pr.active_devices} : null;
+  return r.real_installs > (p?.n ?? 0) ? {n: r.real_installs, active: r.real_active ?? p?.active, real: true, play: p?.n} : p; };
 dash.draw('dlnum', (el) => {
   const d = cb.dl(); if (!d) { el.textContent = '—'; return; }
   const to = d.total, from = cb.counted.dl ?? 0; cb.counted.dl = to;
@@ -1266,8 +1267,9 @@ dash.draw('dlnum', (el) => {
 dash.draw('dlsub', (el) => {
   const d = cb.dl(); if (!d) { el.textContent = '—'; return; }
   const fmt = (x) => d3.timeFormat('%-d %b')(new Date(x + 'T00:00:00'));
-  const src = [d.checked ? `live from Play Console, checked ${fmt(d.checked)}` : null, d.through ? `Play reports up to ${fmt(d.through)}` : null].filter(Boolean).join(' · ');
-  el.textContent = `${d.active} active devices · ${src}` + (cb.serious ? '' : ' (every download is a W, we take those)');
+  const e = d.rows.find((x) => x.est != null);
+  const src = [e ? `~real count (GameAnalytics + early Play installs); Play Console shows ${(e.est ?? 0).toLocaleString('en-IN')}, it lags ~2 days` : null, d.checked ? `live from Play Console, checked ${fmt(d.checked)}` : null, d.through ? `Play reports up to ${fmt(d.through)}` : null].filter(Boolean).join(' · ');
+  el.textContent = `${d.active} active ${d.rows.some((x) => x.est != null) ? 'players (24 h)' : 'devices'} · ${src}` + (cb.serious ? '' : ' (every download is a W, we take those)');
 });
 dash.draw('dlper', (el) => {
   const d = cb.dl(); if (!d) { el.replaceChildren(); return; }
