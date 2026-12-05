@@ -1051,7 +1051,7 @@ cb.launchView = (rows) => {
     asof ? h('p', {class: 'cb-lmap-asof'}, `Kept by hand in launches.json · last updated ${d3.timeFormat('%-d %b %Y')(new Date(asof + 'T00:00:00'))}`) : null);
 };
 cb.growView = (r0) => {
-  const r = {...r0, console_sources: cb.j(r0.console_sources, null), console_countries: cb.j(r0.console_countries, null), meta_ad: cb.j(r0.meta_ad, null)};
+  const r = {...r0, console_sources: cb.j(r0.console_sources, null), console_countries: cb.j(r0.console_countries, null), console_country_downloads: cb.j(r0.console_country_downloads, null), meta_ad: cb.j(r0.meta_ad, null)};
   if (!r.console_sources && !r.console_countries && !r.meta_ad) return null;
   const {h} = cb, fmt = (x) => d3.timeFormat('%-d %b')(new Date(x + 'T00:00:00'));
   const bars = (obj, unit) => h('ul', {class: 'cb-bars'}, ...Object.entries(obj).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
@@ -1065,6 +1065,8 @@ cb.growView = (r0) => {
         h('p', {class: 'cb-lmap-asof'}, `Play Console, last 28 days · checked ${r.console_checked ? fmt(r.console_checked) : '?'}`)) : null,
       r.console_countries ? h('div', null, h('h4', null, 'Players by country'), bars(r.console_countries, '%'),
         h('p', {class: 'cb-lmap-asof'}, `Share of installed phones · Play data up to ${r.countries_through ? fmt(r.countries_through) : '?'}`)) : null,
+      r.console_country_downloads ? h('div', null, h('h4', null, 'Downloads by country'), bars(r.console_country_downloads, ''),
+        h('p', {class: 'cb-lmap-asof'}, `All Play downloads so far · up to ${r.country_downloads_through ? fmt(r.country_downloads_through) : '?'}`)) : null,
       (a || r.store_impressions) ? h('div', null, h('h4', null, 'Store and ads'),
         h('ul', {class: 'cb-kv'},
           r.store_impressions ? h('li', null, h('span', null, 'Store page views'), h('b', null, r.store_impressions.toLocaleString('en-IN'))) : null,
