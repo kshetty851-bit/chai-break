@@ -393,6 +393,16 @@ window.dash = (() => {
 .cb-adkey .k1::before{background:var(--elaichi, #6f9a52)}
 .cb-adkey .k2::before{background:var(--chai, #c9733a); height:3px; vertical-align:3px}
 .cb-grow h4{margin:0 0 8px; font:800 14px/1.2 'CB Sign','Baloo 2',system-ui,sans-serif; color:var(--chai-deep)}
+.cb-daily{margin:0 0 18px; padding:16px; border-radius:16px; background:var(--chai-tint)}
+.cb-daily .big{display:flex; gap:22px; flex-wrap:wrap; margin:4px 0 12px}
+.cb-daily .big b{display:block; font-size:26px; line-height:1.1}
+.cb-daily .big span{font-size:12px; opacity:.75}
+.cb-daycols{display:flex; align-items:flex-end; gap:6px; height:150px}
+.cb-daycols div{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:11px; min-width:0}
+.cb-daycols i{display:block; width:100%; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg,var(--gulab),var(--kesar))}
+.cb-daycols .est i{opacity:.45; background:repeating-linear-gradient(135deg,var(--kesar) 0 4px,transparent 4px 7px)}
+.cb-daycols em{font-style:normal; font-weight:700; margin-bottom:2px}
+.cb-daycols small{margin-top:4px; opacity:.7; white-space:nowrap}
 .cb-bars{list-style:none; margin:0; padding:0; display:grid; gap:6px}
 .cb-bars li{display:grid; grid-template-columns:minmax(0,1.4fr) 1fr auto; gap:8px; align-items:center; font-size:13px}
 .cb-bars .k{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -1050,6 +1060,22 @@ cb.launchView = (rows) => {
       ...you.map((r) => h('li', null, h('b', null, r.platform + ': '), r.detail))) : null,
     asof ? h('p', {class: 'cb-lmap-asof'}, `Kept by hand in launches.json · last updated ${d3.timeFormat('%-d %b %Y')(new Date(asof + 'T00:00:00'))}`) : null);
 };
+cb.dailyView = (r) => {
+  const d = cb.j(r.daily_downloads, null); if (!d) return null;
+  const ga = cb.j(r.daily_players_ga, {}) || {}, {h} = cb, fmt = (x) => d3.timeFormat('%-d %b')(new Date(x + 'T00:00:00'));
+  const last = Object.keys(d).sort().pop();
+  const days = [...Object.entries(d).map(([k, v]) => [k, v, false]), ...Object.entries(ga).filter(([k]) => k > last).map(([k, v]) => [k, v, true])].sort((a, b) => a[0] < b[0] ? -1 : 1);
+  const total = Object.values(d).reduce((a, b) => a + b, 0), best = Object.entries(d).sort((a, b) => b[1] - a[1])[0], max = Math.max(...days.map((x) => x[1]));
+  const est = days.filter((x) => x[2]);
+  return h('div', {class: 'cb-daily'}, h('h3', null, cb.serious ? 'Downloads per day' : 'Downloads per day 🚀'),
+    h('div', {class: 'big'},
+      h('div', null, h('b', null, total.toLocaleString('en-IN')), h('span', null, `Play downloads to ${fmt(last)}`)),
+      h('div', null, h('b', null, best[1]), h('span', null, `best day · ${fmt(best[0])}`)),
+      est.length ? h('div', null, h('b', null, '~' + est[est.length - 1][1]), h('span', null, `${fmt(est[est.length - 1][0])} so far (est.)`)) : null),
+    h('div', {class: 'cb-daycols'}, ...days.map(([k, v, e]) => h('div', {class: e ? 'est' : '', title: `${fmt(k)}: ${v}${e ? ' new Android players (GameAnalytics)' : ' Play downloads'}`},
+      h('em', null, v), h('i', {style: `height:${Math.max(3, v / max * 100)}%`}), h('small', null, fmt(k))))),
+    h('p', {class: 'cb-lmap-asof'}, `Solid: Play downloads (Play reports a day or two late)${est.length ? ' · striped: new Android players from GameAnalytics until Play catches up' : ''}`));
+};
 cb.growView = (r0) => {
   const r = {...r0, console_sources: cb.j(r0.console_sources, null), console_countries: cb.j(r0.console_countries, null), console_country_downloads: cb.j(r0.console_country_downloads, null), meta_ad: cb.j(r0.meta_ad, null)};
   if (!r.console_sources && !r.console_countries && !r.meta_ad) return null;
@@ -1540,7 +1566,7 @@ dash.draw('grid', (el) => {
     ] : [['Status', r.package ? 'Not connected yet' : 'No Play package'], pr ? ['Checked', fmt(pr.synced_at)] : null];
     const dev = 'https://play.google.com/console/u/0/developers/6598622969787047436/';
     return h('div', {class: 'cb-detail', id: 'detail-' + r.slug},
-      cb.attnView(r), cb.clockView(r, pr),
+      cb.dailyView(r), cb.attnView(r), cb.clockView(r, pr),
       h('div', null, h('h3', null, 'Release notes'),
         dl([['Status', (STATUS[r.play_status] || STATUS.unknown)[0]], ['Notes', r.play_note],
             ['Play app id', r.play_app_id], ['Notes file', r.notes_file ? r.notes_file + ' (' + fmt(r.notes_updated) + ')' : null]])),
