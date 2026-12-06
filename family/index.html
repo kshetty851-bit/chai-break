@@ -393,16 +393,54 @@ window.dash = (() => {
 .cb-adkey .k1::before{background:var(--elaichi, #6f9a52)}
 .cb-adkey .k2::before{background:var(--chai, #c9733a); height:3px; vertical-align:3px}
 .cb-grow h4{margin:0 0 8px; font:800 14px/1.2 'CB Sign','Baloo 2',system-ui,sans-serif; color:var(--chai-deep)}
-.cb-daily{margin:0 0 18px; padding:16px; border-radius:16px; background:var(--chai-tint)}
-.cb-daily .big{display:flex; gap:22px; flex-wrap:wrap; margin:4px 0 12px}
-.cb-daily .big b{display:block; font-size:26px; line-height:1.1}
+.cb-daily{margin:0 0 18px; padding:18px 18px 12px; border-radius:20px; background:linear-gradient(165deg,color-mix(in srgb,var(--kesar) 16%,var(--chai-tint)),var(--chai-tint) 65%); border:1px solid color-mix(in srgb,var(--kesar) 22%,transparent)}
+.cb-daily h3{letter-spacing:.08em}
+.cb-daily .big{display:grid; grid-template-columns:repeat(auto-fit,minmax(80px,1fr)); gap:10px; margin:6px 0 18px}
+.cb-daily .big>div{padding:9px 10px; border-radius:14px; background:color-mix(in srgb,var(--color-bg) 60%,transparent)}
+.cb-daily .big b{display:block; font-size:22px; line-height:1.1; font-variant-numeric:tabular-nums}
 .cb-daily .big span{font-size:12px; opacity:.75}
-.cb-daycols{display:flex; align-items:flex-end; gap:6px; height:150px}
-.cb-daycols div{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:11px; min-width:0}
-.cb-daycols i{display:block; width:100%; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg,var(--gulab),var(--kesar))}
-.cb-daycols .est i{opacity:.45; background:repeating-linear-gradient(135deg,var(--kesar) 0 4px,transparent 4px 7px)}
-.cb-daycols em{font-style:normal; font-weight:700; margin-bottom:2px}
-.cb-daycols small{margin-top:4px; opacity:.7; white-space:nowrap}
+.cb-daily .big .live b{color:var(--gulab)}
+.cb-daily .big .live span::before{content:''; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--gulab); margin-right:5px; vertical-align:1px}
+.cb-daycols{display:flex; align-items:flex-end; gap:5px; height:170px; border-bottom:2px solid color-mix(in srgb,var(--kesar) 35%,transparent); margin-bottom:30px}
+.cb-daycols div{flex:1; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:11px; min-width:0; transition:transform .2s}
+.cb-daycols div:hover{transform:translateY(-3px)}
+.cb-daycols i{display:block; width:100%; max-width:34px; border-radius:8px 8px 3px 3px; background:linear-gradient(180deg,var(--gulab),var(--kesar)); box-shadow:0 4px 10px -6px var(--gulab); transform-origin:bottom}
+.cb-daycols .best i{background:linear-gradient(180deg,var(--masala),var(--gulab) 60%,var(--kesar))}
+.cb-daycols .best em{color:var(--gulab)}
+.cb-daycols .est i{background:linear-gradient(135deg,var(--kesar) 25%,transparent 25% 50%,var(--kesar) 50% 75%,transparent 75%) 0 0/12px 12px; outline:1.5px dashed var(--kesar); outline-offset:-1.5px; opacity:.75; box-shadow:none}
+.cb-daycols em{font-style:normal; font-weight:700; margin-bottom:3px; font-variant-numeric:tabular-nums}
+.cb-daycols small{position:absolute; top:100%; margin-top:5px; opacity:.7; white-space:nowrap; text-align:center; line-height:1.2}
+.cb-daycols small[data-mo]::after{content:attr(data-mo); display:block; font-size:9px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; opacity:.8}
+.cb-daily{position:relative; overflow:hidden; isolation:isolate}
+.cb-daily::before{content:''; position:absolute; inset:-30%; z-index:-1; pointer-events:none; background:radial-gradient(circle at 25% 30%,color-mix(in srgb,var(--gulab) 20%,transparent),transparent 38%),radial-gradient(circle at 75% 70%,color-mix(in srgb,var(--kesar) 24%,transparent),transparent 42%)}
+.cb-daycols i{position:relative; overflow:hidden; transition:filter .2s}
+.cb-daycols i::after{content:''; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgb(255 255 255 / .45) 50%,transparent 70%); transform:translateX(-120%)}
+.cb-daycols div:hover i{filter:brightness(1.12) saturate(1.2)}
+.cb-daycols em{transition:scale .2s}
+.cb-daycols div:hover em{scale:1.25}
+.cb-daycols .best em::before{content:'👑'; display:block; text-align:center; font-size:13px; line-height:1}
+@media (prefers-reduced-motion:no-preference){
+  .cb-daily::before{animation:cb-dblob 14s ease-in-out infinite alternate}
+  .cb-daycols i::after{animation:cb-dshine 4s ease-in-out infinite; animation-delay:calc(1.2s + var(--n) * 90ms)}
+  .cb-daycols .best em::before{animation:cb-dbob 1.6s ease-in-out infinite}
+  @keyframes cb-dblob{to{transform:translate(8%,-6%) rotate(12deg) scale(1.1)}}
+  @keyframes cb-dshine{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
+  @keyframes cb-dbob{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-3px) rotate(8deg)}}
+}
+@media (prefers-reduced-motion:no-preference){
+  .cb-daycols i{animation:cb-drise .8s cubic-bezier(.2,.9,.3,1.12) both; animation-delay:calc(var(--n) * 60ms)}
+  .cb-daycols em{animation:cb-dpop .35s ease-out both; animation-delay:calc(var(--n) * 60ms + .5s)}
+  .cb-daycols .est i{animation:cb-drise .8s cubic-bezier(.2,.9,.3,1.12) both, cb-dstripe 1.4s linear infinite; animation-delay:calc(var(--n) * 60ms), 0s}
+  .cb-daycols .now i{animation:cb-drise .8s cubic-bezier(.2,.9,.3,1.12) both, cb-dstripe 1.4s linear infinite, cb-dglow 1.8s ease-in-out infinite; animation-delay:calc(var(--n) * 60ms), 0s, 1.2s}
+  .cb-daily .big>div{animation:cb-climb .5s ease-out both}
+  .cb-daily .big>div:nth-child(2){animation-delay:.08s} .cb-daily .big>div:nth-child(3){animation-delay:.16s}
+  .cb-daily .big .live span::before{animation:cb-dblink 1.4s ease-in-out infinite}
+  @keyframes cb-drise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  @keyframes cb-dpop{from{opacity:0; transform:translateY(6px) scale(.8)}to{opacity:1; transform:none}}
+  @keyframes cb-dstripe{to{background-position:12px 0}}
+  @keyframes cb-dglow{0%,100%{opacity:.75}50%{opacity:1}}
+  @keyframes cb-dblink{0%,100%{opacity:1}50%{opacity:.25}}
+}
 .cb-bars{list-style:none; margin:0; padding:0; display:grid; gap:6px}
 .cb-bars li{display:grid; grid-template-columns:minmax(0,1.4fr) 1fr auto; gap:8px; align-items:center; font-size:13px}
 .cb-bars .k{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -1067,13 +1105,19 @@ cb.dailyView = (r) => {
   const days = [...Object.entries(d).map(([k, v]) => [k, v, false]), ...Object.entries(ga).filter(([k]) => k > last).map(([k, v]) => [k, v, true])].sort((a, b) => a[0] < b[0] ? -1 : 1);
   const total = Object.values(d).reduce((a, b) => a + b, 0), best = Object.entries(d).sort((a, b) => b[1] - a[1])[0], max = Math.max(...days.map((x) => x[1]));
   const est = days.filter((x) => x[2]);
+  const count = (to, pre = '') => { // count-up for the big numbers
+    const el = h('b', null, pre + to.toLocaleString('en-IN'));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return el;
+    const t0 = performance.now(), step = (t) => { const p = Math.min(1, (t - t0) / 1200); el.textContent = pre + Math.round(to * (1 - (1 - p) ** 3)).toLocaleString('en-IN'); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step); return el;
+  };
   return h('div', {class: 'cb-daily'}, h('h3', null, cb.serious ? 'Downloads per day' : 'Downloads per day 🚀'),
     h('div', {class: 'big'},
-      h('div', null, h('b', null, total.toLocaleString('en-IN')), h('span', null, `Play downloads to ${fmt(last)}`)),
-      h('div', null, h('b', null, best[1]), h('span', null, `best day · ${fmt(best[0])}`)),
-      est.length ? h('div', null, h('b', null, '~' + est[est.length - 1][1]), h('span', null, `${fmt(est[est.length - 1][0])} so far (est.)`)) : null),
-    h('div', {class: 'cb-daycols'}, ...days.map(([k, v, e]) => h('div', {class: e ? 'est' : '', title: `${fmt(k)}: ${v}${e ? ' new Android players (GameAnalytics)' : ' Play downloads'}`},
-      h('em', null, v), h('i', {style: `height:${Math.max(3, v / max * 100)}%`}), h('small', null, fmt(k))))),
+      h('div', null, count(total), h('span', null, `Play downloads to ${fmt(last)}`)),
+      h('div', null, count(best[1]), h('span', null, `best day · ${fmt(best[0])}`)),
+      est.length ? h('div', {class: 'live'}, count(est[est.length - 1][1], '~'), h('span', null, `${fmt(est[est.length - 1][0])} so far (est.)`)) : null),
+    h('div', {class: 'cb-daycols'}, ...days.map(([k, v, e], n) => h('div', {class: [e ? 'est' : '', e && n === days.length - 1 ? 'now' : '', !e && k === best[0] ? 'best' : ''].join(' ').trim(), style: `--n:${n}`, title: `${fmt(k)}: ${v}${e ? ' new Android players (GameAnalytics)' : ' Play downloads'}`},
+      h('em', null, v), h('i', {style: `height:${Math.max(2, v / max * 76)}%; flex-shrink:0`}), h('small', n === 0 || k.slice(5, 7) !== days[n - 1][0].slice(5, 7) ? {'data-mo': d3.timeFormat('%b')(new Date(k + 'T00:00:00'))} : null, +k.slice(8))))),
     h('p', {class: 'cb-lmap-asof'}, `Solid: Play downloads (Play reports a day or two late)${est.length ? ' · striped: new Android players from GameAnalytics until Play catches up' : ''}`));
 };
 cb.growView = (r0) => {
