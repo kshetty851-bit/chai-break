@@ -713,7 +713,7 @@ window.dash = (() => {
 
   <section class="cb-sect" id="analytics">
     <h2><span class="fun">Analytics 📊 (the receipts)</span><span class="plain">Analytics</span></h2>
-    <p class="cb-sub"><span class="fun">Every number from every dashboard, in one place. Estimates are labelled, the rest is measured.</span><span class="plain">Desi Gully Cricket across GameAnalytics, Play Console, CrazyGames, Meta, AdMob and itch.io. Estimates are labelled.</span></p>
+    <p class="cb-sub"><span class="fun">Every number from every dashboard, in one place. Estimates are labelled, the rest is measured.</span><span class="plain">Desi Gully Cricket across GameAnalytics, Play Console, Meta, AdMob and itch.io. Estimates are labelled.</span></p>
     <div class="cb-an" data-draw="analytics" data-source="analytics"></div>
   </section>
 
@@ -1379,7 +1379,7 @@ dash.draw('dlsub', (el) => {
   const d = cb.dl(); if (!d) { el.textContent = '—'; return; }
   const fmt = (x) => d3.timeFormat('%-d %b')(new Date(x + 'T00:00:00'));
   const e = d.rows.find((x) => x.est != null);
-  const src = [e ? `Play + CrazyGames web plays · Play: exact GameAnalytics new players since 29 Nov; Play Console shows ${(e.est ?? 0).toLocaleString('en-IN')}, it lags ~2 days` : null, d.checked ? `live from Play Console, checked ${fmt(d.checked)}` : null, d.through ? `Play reports up to ${fmt(d.through)}` : null].filter(Boolean).join(' · ');
+  const src = [e ? `Play: exact GameAnalytics new players since 29 Nov; Play Console shows ${(e.est ?? 0).toLocaleString('en-IN')}, it lags ~2 days` : null, d.checked ? `live from Play Console, checked ${fmt(d.checked)}` : null, d.through ? `Play reports up to ${fmt(d.through)}` : null].filter(Boolean).join(' · ');
   el.textContent = `${(d.active || 0).toLocaleString('en-IN')} playing in the last 24 h · ` + (e ? `Play count is exact from GameAnalytics (Play Console shows ${(e.est ?? 0).toLocaleString('en-IN')}, it lags ~2 days)` : src);
 });
 dash.draw('dlper', (el) => {
@@ -1491,10 +1491,7 @@ dash.draw('analytics', (el) => {
             ['Real purchases', n(a.sales_real)]]),
         a.meta_ends ? h('p', {class: 'est'}, 'Meta ad ends ' + day(a.meta_ends)) : null),
       h('div', {class: 'card'}, h('h3', null, cb.serious ? 'Web portals' : 'Web portals 🌐'),
-        kv([['CrazyGames plays', n(a.cg_plays)],
-            ['CrazyGames playtime · D1', (a.cg_playtime || '—') + ' · ' + (a.cg_d1 ?? '—') + '%'],
-            ['CrazyGames start rate · CTR', (a.cg_conversion ?? '—') + '% · ' + (a.cg_ctr ?? '—') + '%'],
-            ['itch.io views / downloads', n(a.itch_views) + ' / ' + n(a.itch_downloads)],
+        kv([['itch.io views / downloads', n(a.itch_views) + ' / ' + n(a.itch_downloads)],
             ['GameDistribution', a.gd_status || '—']]))),
     h('p', {class: 'est'}, 'Checked ' + when));
 });
